@@ -303,13 +303,17 @@ function renderHeaderAndKPIs(m) {
     badge.className = "reconcile-pill err";
   }
 
-  // Basis-aware ferrous sensitivity notice (~3.9 pp INR FX-inclusive vs ~3.6 pp nominal USD; ~2.5 pp of ₹20,209 Cr base)
+  // Basis-aware ferrous sensitivity notice: single clean heading string, never duplicated
   const swingCr = Math.round(Math.abs(m.range.resMax - m.range.resMin));
   const swingBasePP = (swingCr / m.commFY25Base) * 100;
   const activeSpreadPP = m.range.metalsSpreadPP.toFixed(1);
   const basisWord = STATE.currency === "inr" ? "INR FX-inclusive" : "nominal USD";
+  const headingRange =
+    STATE.currency === "inr"
+      ? `~${activeSpreadPP} pp INR FX-inclusive · ~3.6 pp nominal USD`
+      : `~${activeSpreadPP} pp nominal USD · ~3.9 pp INR FX-inclusive`;
   document.getElementById("sensitivity-notice").innerHTML = `
-    <strong>Ferrous Proxy Sensitivity (~${activeSpreadPP} pp ${basisWord} · ~3.9 pp INR / ~3.6 pp USD):</strong> Across Indian domestic mild steel / TMT and World Bank Iron Ore CFR Asia, the blended Metals price effect moves <strong>~${activeSpreadPP} percentage points</strong> in ${basisWord} mode. The resulting <strong>~₹${swingCr.toLocaleString("en-IN")} Cr swing</strong> equals <strong>~${swingBasePP.toFixed(1)} percentage points</strong> of the ₹20,209 Cr 3-vertical commodity base (not ${activeSpreadPP} pp). FRED US Steel PPI (<code>+10.50%</code>, no FX) reflects US tariffs and sits outside this India/Asia range.
+    <strong>Ferrous Proxy Sensitivity (${headingRange}):</strong> Across Indian domestic mild steel / TMT and World Bank Iron Ore CFR Asia, the blended Metals price effect moves <strong>~${activeSpreadPP} percentage points</strong> in ${basisWord} mode. The resulting <strong>~₹${swingCr.toLocaleString("en-IN")} Cr swing</strong> equals <strong>~${swingBasePP.toFixed(1)} percentage points</strong> of the ₹20,209 Cr 3-vertical commodity base (not ${activeSpreadPP} pp). FRED US Steel PPI (<code>+10.50%</code>, no FX) reflects US tariffs and sits outside this India/Asia range.
   `;
 }
 

@@ -256,12 +256,12 @@ def main():
             "footnote": "Audited FY25 Commerce EBITDA ₹585 Cr → ₹769 Cr is +31.5% (margin 3.2% → 4.0% on continuing Commerce revenue; 2.6% → 4.0% on total reported revenue). The annual report prints +37.9% and the press release prints +39% — neither is reproducible from its own printed base (769/585 = 31.5%, 769/575 = 33.7%), and the annual report's printed growth rate implies a restated FY25 base that the report does not itself print.",
         },
         "oxyzo": {
-            "metric_name": "Oxyzo Loan Book (Annual Report, pp.10–11)",
+            "metric_name": "Oxyzo AUM (loan book) (Annual Report, pp.10–11)",
             "fy25_loan_book": 8416.0,  # 10,706 / 8,416 - 1 = +27.21%
             "fy26_loan_book": 10706.0,
             "growth_pct": 27.2,
             "gnpa_pct": 0.74,
-            "footnote": "Annual report loan book ₹8,416 Cr → ₹10,706 Cr (+27.2% YoY; GNPA 0.74% per annual report). Press release separately cites ₹11,800 Cr total asset base (+28% YoY) and 0.75% GNPA; this page uses the annual report throughout.",
+            "footnote": "Annual report AUM (loan book) ₹8,416 Cr → ₹10,706 Cr (+27.2% YoY; GNPA 0.74% per annual report). Press release separately cites ₹11,800 Cr total asset base (+28% YoY) and 0.75% GNPA; this page uses the annual report throughout.",
         },
         # Audited Note 30 (pp.360-361) & Note 42 (pp.372-375)
         "note30_segments": [
@@ -320,7 +320,7 @@ def main():
         {
             "id": "AR-FY26",
             "title": "OFB Tech Ltd. FY26 Annual Report (Highlights pp.10–11, Note 30 pp.360–361, Note 42 pp.372–375)",
-            "detail": "Primary filing used throughout: Continuing operations FY25 ₹19,319 Cr → FY26 ₹20,472 Cr (pp.10–11); FY25 total revenue from operations ₹22,242.5 Cr and four product verticals (Note 30, pp.360–361; derived discontinued ~₹2,923.5 Cr); Commerce ₹19,056.3 Cr & Financial Services ₹1,415.3 Cr (Note 42, pp.372–375); Commerce EBITDA ₹585 → ₹769 Cr; Oxyzo loan book ₹8,416 → ₹10,706 Cr (GNPA 0.74%).",
+            "detail": "Primary filing used throughout: Continuing operations FY25 ₹19,319 Cr → FY26 ₹20,472 Cr (pp.10–11); FY25 total revenue from operations ₹22,242.5 Cr and four product verticals (Note 30, pp.360–361; derived discontinued ~₹2,923.5 Cr); Commerce ₹19,056.3 Cr & Financial Services ₹1,415.3 Cr (Note 42, pp.372–375); Commerce EBITDA ₹585 → ₹769 Cr; Oxyzo AUM (loan book) ₹8,416 → ₹10,706 Cr (GNPA 0.74%).",
             "url": "https://www.ofbusiness.com/about/annual-reports",
         },
         {
