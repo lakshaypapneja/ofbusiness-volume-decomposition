@@ -1,4 +1,4 @@
-/* OfBusiness Volume & Margin Decomposition — Interactive Public-Data Engine */
+/* OfBusiness Volume Decomposition — Audited Continuing Ops & Note 30 Engine */
 
 let DATA = null;
 let wfChart = null;
@@ -6,15 +6,8 @@ let segChart = null;
 let trendChart = null;
 
 const STATE = {
-  period: "FY25_FY26", // FY25_FY26 | FY24_FY26 | FY24_FY25
-  currency: "inr",     // inr | usd
-  steelProxy: "iron_ore", // iron_ore | steel_hrc
-  weights: {
-    metals: 55,
-    polymers: 25,
-    agri: 20,
-  },
-  apparelFY25: 1600,
+  currency: "inr",          // "inr" (FX-inclusive for WB spot) | "usd"
+  ferrous: "india_tmt",     // "india_tmt" | "india_tmt_low" | "wb_iron_ore" | "fred_steel_ppi"
 };
 
 const fmtCr = (n, signed = false) => {
@@ -24,297 +17,269 @@ const fmtCr = (n, signed = false) => {
   return `${n > 0 ? "+" : "−"}₹${abs} Cr`;
 };
 
+const fmtCrExact = (n) => {
+  const isHalf = Math.abs(n - Math.round(n)) > 0.05;
+  return n.toLocaleString("en-IN", {
+    minimumFractionDigits: isHalf ? 1 : 0,
+    maximumFractionDigits: isHalf ? 1 : 0,
+  });
+};
+
 const fmtPct = (n, signed = true) => {
   if (n === null || n === undefined || Number.isNaN(n)) return "—";
   const sign = signed && n > 0 ? "+" : n < 0 ? "−" : "";
   return `${sign}${Math.abs(n).toFixed(1)}%`;
 };
 
-const clsSign = (n) => (n > 0.05 ? "pos" : n < -0.05 ? "neg" : "");
+const clsSign = (n) => (n > 0.5 ? "pos" : n < -0.5 ? "neg" : "");
 
-function getPeriodKeys(period) {
-  const [startFY, endFY] = period.split("_");
-  return { startFY, endFY };
+function getWBChg(key) {
+  const c = DATA.commodities[key];
+  return (STATE.currency === "inr" ? c.pct_inr_fy25_fy26 : c.pct_usd_fy25_fy26) / 100.0;
 }
 
-function getPricePct(commodityKey) {
-  const bucket = STATE.currency === "inr" ? "pct_inr" : "pct_usd";
-  return DATA.commodities[commodityKey][bucket][STATE.period] / 100.0;
+function getFerrousChg(proxyId) {
+  const fp = DATA.ferrous_proxies[proxyId];
+  return (STATE.currency === "inr" ? fp.pct_inr_fy25_fy26 : fp.pct_usd_fy25_fy26) / 100.0;
 }
 
-function computeModel() {
-  const { startFY, endFY } = getPeriodKeys(STATE.period);
-  const fin = DATA.financials;
+function computeForProxy(proxyId) {
+  const cons = DATA.audited.consolidated;
+  const segs = DATA.audited.note30_segments;
 
-  const consStart = fin.consolidated_revenue[startFY];
-  const consEnd = fin.consolidated_revenue[endFY];
-  const consDelta = consEnd - consStart;
-
-  const oxyStart = fin.oxyzo_revenue[startFY];
-  const oxyEnd = fin.oxyzo_revenue[endFY];
-  const oxyDelta = oxyEnd - oxyStart;
-
-  const commStart = fin.commerce_revenue[startFY];
-  const commEnd = fin.commerce_revenue[endFY];
-
-  const elimStart = consStart - (commStart + oxyStart);
-  const elimEnd = consEnd - (commEnd + oxyEnd);
-  const elimDelta = elimEnd - elimStart;
-
-  const appMap = {
-    FY24: fin.apparel_revenue.FY24,
-    FY25: STATE.apparelFY25,
-    FY26: fin.apparel_revenue.FY26,
-  };
-  const appStart = appMap[startFY];
-  const appEnd = appMap[endFY];
-  const appDelta = appEnd - appStart;
-
-  const exAppStart = commStart - appStart;
-  const exAppEnd = commEnd - appEnd;
-  const exAppDelta = exAppEnd - exAppStart;
-
-  // Segment price index changes (decimal)
-  const pFerrous = getPricePct(STATE.steelProxy);
-  const pAlum = getPricePct("aluminum");
+  // Metals: 75% Ferrous proxy + 25% WB LME Aluminium
+  const pFerrous = getFerrousChg(proxyId);
+  const pAlum = getWBChg("aluminum");
   const pMetals = 0.75 * pFerrous + 0.25 * pAlum;
 
-  const pResins = getPricePct("polymers");
-  const pBrent = getPricePct("crude_brent");
-  const pPolymers = 0.60 * pResins + 0.40 * pBrent;
+  // Chemicals incl. Petroleum: 60% FRED WPU066 (NO FX conversion!) + 40% WB Brent (FX-inclusive in INR mode)
+  const pResins = DATA.commodities.polymers_ppi.pct_usd_fy25_fy26 / 100.0;
+  const pBrent = getWBChg("crude_brent");
+  const pChem = 0.60 * pResins + 0.40 * pBrent;
 
-  const pAgri = getPricePct("agri_basket");
-  const pCotton = getPricePct("cotton");
+  // Food Processing & Others: WB 6-item Agri Basket
+  const pAgri = getWBChg("agri_basket");
 
-  const wM = STATE.weights.metals / 100;
-  const wP = STATE.weights.polymers / 100;
-  const wA = STATE.weights.agri / 100;
+  const fpMeta = DATA.ferrous_proxies[proxyId];
+  const basisTag = STATE.currency === "inr" ? "INR (FX-inclusive)" : "Nominal USD";
 
-  // Weighted price change across Ex-Apparel Core Commodities
-  const pExAppWeighted = wM * pMetals + wP * pPolymers + wA * pAgri;
+  const rows = segs.map((s) => {
+    const dR = s.fy26 - s.fy25;
+    const revPct = (dR / s.fy25) * 100;
 
-  // Category-level allocation (holding shares constant at start/end for baseline decomposition)
-  // Using exact start/end revenue per category so sum(categories) === exAppStart / exAppEnd identically
-  const buildCommoditySeg = (id, name, weight, pChg, indexDesc, sourceTag) => {
-    const r0 = exAppStart * weight;
-    const r1 = exAppEnd * weight;
-    const dR = r1 - r0;
-    const priceEff = r0 * pChg;
-    const volEff = dR - priceEff; // Exact residual so priceEff + volEff === dR
-    const revPct = (dR / r0) * 100;
-    const pureVolPct = ((1 + dR / r0) / (1 + pChg) - 1) * 100;
+    if (s.id === "metals") {
+      const priceEff = s.fy25 * pMetals;
+      const residual = dR - priceEff;
+      const pureResPct = ((1 + dR / s.fy25) / (1 + pMetals) - 1) * 100;
+      return {
+        ...s,
+        dR,
+        revPct,
+        pPct: pMetals * 100,
+        priceEff,
+        residual,
+        pureResPct,
+        badge: "Note 30",
+        badgeCls: "",
+        assumption: `75% ${fpMeta.short} (${fmtPct(pFerrous * 100)}) + 25% WB Aluminium (${fmtPct(pAlum * 100)}, ${basisTag}) [AR-FY26, IND-STEEL, WB-PINK]`,
+      };
+    }
+
+    if (s.id === "chemicals") {
+      const priceEff = s.fy25 * pChem;
+      const residual = dR - priceEff;
+      const pureResPct = ((1 + dR / s.fy25) / (1 + pChem) - 1) * 100;
+      return {
+        ...s,
+        dR,
+        revPct,
+        pPct: pChem * 100,
+        priceEff,
+        residual,
+        pureResPct,
+        badge: "Note 30",
+        badgeCls: "",
+        assumption: `60% FRED WPU066 (${fmtPct(pResins * 100)}, no FX conv.) + 40% WB Brent (${fmtPct(pBrent * 100)}, ${basisTag}) [AR-FY26, FRED-WPU066, WB-PINK]`,
+      };
+    }
+
+    if (s.id === "food_others") {
+      const priceEff = s.fy25 * pAgri;
+      const residual = dR - priceEff;
+      const pureResPct = ((1 + dR / s.fy25) / (1 + pAgri) - 1) * 100;
+      return {
+        ...s,
+        dR,
+        revPct,
+        pPct: pAgri * 100,
+        priceEff,
+        residual,
+        pureResPct,
+        badge: "Note 30",
+        badgeCls: "",
+        assumption: `WB 6-Item Agri Basket (${fmtPct(pAgri * 100)}, ${basisTag}) [AR-FY26, WB-PINK]`,
+      };
+    }
+
+    if (s.id === "fashion") {
+      return {
+        ...s,
+        dR,
+        revPct,
+        pPct: null,
+        priceEff: 0,
+        residual: dR,
+        pureResPct: null,
+        badge: "Acq + Growth",
+        badgeCls: "acq",
+        assumption: `Disclosed FY25 ₹375.6 Cr → FY26 ₹2,828 Cr; Indian Designs acquisition + organic growth (excluded from commodity volume) [AR-FY26]`,
+      };
+    }
+
+    if (s.id === "financial_services") {
+      return {
+        ...s,
+        dR,
+        revPct,
+        pPct: null,
+        priceEff: 0,
+        residual: dR,
+        pureResPct: null,
+        badge: "Note 30 Segment",
+        badgeCls: "",
+        assumption: `Audited Financial Services segment (₹1,415 Cr + ₹19,056 Cr Commerce = ₹20,472 Cr; zero eliminations plug) [AR-FY26]`,
+      };
+    }
+
     return {
-      id,
-      name,
-      badge: "Modeled Split",
-      badgeCls: "modeled",
-      r0,
-      r1,
+      ...s,
       dR,
       revPct,
-      pChgPct: pChg * 100,
-      priceEff,
-      volEff,
-      pureVolPct,
-      assumption: `${Math.round(weight * 100)}% of Ex-Apparel Commerce · ${indexDesc} [${sourceTag}]`,
+      pPct: null,
+      priceEff: 0,
+      residual: dR,
+      pureResPct: null,
+      badge: "Commerce Other",
+      badgeCls: "",
+      assumption: s.source_ref + " [AR-FY26]",
     };
-  };
+  });
 
-  const segMetals = buildCommoditySeg(
-    "metals",
-    "Metals (Ferrous & Aluminium)",
-    wM,
-    pMetals,
-    `75% ${STATE.steelProxy === "iron_ore" ? "WB Iron Ore" : "FRED Steel HRC PPI"} + 25% LME Aluminium`,
-    STATE.steelProxy === "iron_ore" ? "S5, S6" : "S5, S6"
-  );
+  const commodityRows = rows.filter((r) => r.category === "commodity");
+  const commFY25 = commodityRows.reduce((a, r) => a + r.fy25, 0);
+  const commFY26 = commodityRows.reduce((a, r) => a + r.fy26, 0);
+  const commDeltaGross = commFY26 - commFY25;
+  const totalPriceEff = commodityRows.reduce((a, r) => a + r.priceEff, 0);
+  const grossResidual = commDeltaGross - totalPriceEff;
 
-  const segPolymers = buildCommoditySeg(
-    "polymers",
-    "Polymers & Chemicals",
-    wP,
-    pPolymers,
-    "60% FRED Plastic Resins PPI + 40% WB Brent Crude",
-    "S5, S6"
-  );
+  // Continuing-operations unexplained residual (after carving out ₹2,922 Cr discontinued ops from FY25 base)
+  const discOps = cons.fy25_discontinued_ops;
+  const contResidual = grossResidual + discOps;
+  const contCommodityBase = commFY25 - discOps; // FY25 continuing commodity base proxy
+  const totalPricePct = (totalPriceEff / commFY25) * 100;
+  const contResPct = (contResidual / contCommodityBase) * 100;
 
-  const segAgri = buildCommoditySeg(
-    "agri",
-    "Agri & Food Processing",
-    wA,
-    pAgri,
-    "6-item WB Agri Basket (Palm, Soy, Maize, Rice, Wheat, Sugar)",
-    "S5"
-  );
+  const fashionRow = rows.find((r) => r.id === "fashion");
+  const finRow = rows.find((r) => r.id === "financial_services");
+  const otherRow = rows.find((r) => r.id === "other_commerce");
 
-  // Apparel (disclosed FY24=843, FY26=3002; cotton benchmark shown for context, full delta treated as volume/M&A expansion)
-  const appPriceEff = appStart * pCotton;
-  const appVolEff = appDelta - appPriceEff;
-  const segApparel = {
-    id: "apparel",
-    name: "Apparel & Textiles",
-    badge: STATE.period === "FY24_FY26" ? "Disclosed Exact" : "FY25 Est.",
-    badgeCls: STATE.period === "FY24_FY26" ? "disclosed" : "modeled",
-    r0: appStart,
-    r1: appEnd,
-    dR: appDelta,
-    revPct: (appDelta / appStart) * 100,
-    pChgPct: pCotton * 100,
-    priceEff: appPriceEff,
-    volEff: appVolEff,
-    pureVolPct: ((1 + appDelta / appStart) / (1 + pCotton) - 1) * 100,
-    assumption:
-      STATE.period === "FY24_FY26"
-        ? "Exact disclosed FY24 (₹843 Cr) → FY26 (₹3,002 Cr); Cotton A Index used for price strip [S2, S5]"
-        : `FY25 estimated at ₹${STATE.apparelFY25.toLocaleString("en-IN")} Cr (exact FY24=₹843, FY26=₹3,002); Cotton A Index [S2, S5]`,
-  };
+  // Exact Reconciliation Check on BOTH bases
+  const contDeltaReported = cons.fy26_continuing_ops - cons.fy25_continuing_ops; // +1,153
+  const contBridgeSum = totalPriceEff + contResidual + fashionRow.dR + finRow.dR + otherRow.dR;
+  const totalReportedDelta = cons.fy26_continuing_ops - cons.fy25_total_reported; // -1,769
+  const totalBridgeSum = -discOps + contBridgeSum;
+  const rowSumDelta = rows.reduce((a, r) => a + r.dR, 0);
 
-  // Oxyzo (Financing — not commodity indexed)
-  const segOxyzo = {
-    id: "oxyzo",
-    name: "Oxyzo Financial Services",
-    badge: "Disclosed Exact",
-    badgeCls: "disclosed",
-    r0: oxyStart,
-    r1: oxyEnd,
-    dR: oxyDelta,
-    revPct: (oxyDelta / oxyStart) * 100,
-    pChgPct: null,
-    priceEff: 0,
-    volEff: oxyDelta,
-    pureVolPct: (oxyDelta / oxyStart) * 100,
-    assumption: "Standalone NBFC operating revenue (AUM ₹11,822 Cr in FY26); non-commodity credit income [S3]",
-  };
-
-  // Intercompany eliminations (exact plug so sum === consolidated)
-  const segElim = {
-    id: "elim",
-    name: "Intercompany Eliminations",
-    badge: "Reconciling Line",
-    badgeCls: "",
-    r0: elimStart,
-    r1: elimEnd,
-    dR: elimDelta,
-    revPct: null,
-    pChgPct: null,
-    priceEff: 0,
-    volEff: elimDelta,
-    pureVolPct: null,
-    assumption: "FY26 Commerce (₹19,174) + Oxyzo (₹1,494) − Consolidated (₹20,645) = −₹23 Cr [S1, S3]",
-  };
-
-  const exAppPriceEff = segMetals.priceEff + segPolymers.priceEff + segAgri.priceEff;
-  const exAppVolEff = exAppDelta - exAppPriceEff;
-  const exAppRevPct = (exAppDelta / exAppStart) * 100;
-  const exAppPureVolPct = ((1 + exAppDelta / exAppStart) / (1 + pExAppWeighted) - 1) * 100;
-
-  const segments = [segMetals, segPolymers, segAgri, segApparel, segOxyzo];
-  if (Math.abs(elimStart) > 0 || Math.abs(elimEnd) > 0) {
-    segments.push(segElim);
-  }
-
-  // Exact Reconciliation Check
-  const sumDelta = segments.reduce((acc, s) => acc + s.dR, 0);
-  const sumPriceAndVol = segments.reduce((acc, s) => acc + s.priceEff + s.volEff, 0);
-  const consBridgeSum = oxyDelta + appDelta + exAppPriceEff + exAppVolEff + elimDelta;
   const variance = Math.max(
-    Math.abs(sumDelta - consDelta),
-    Math.abs(sumPriceAndVol - consDelta),
-    Math.abs(consBridgeSum - consDelta)
+    Math.abs(contBridgeSum - contDeltaReported),
+    Math.abs(totalBridgeSum - totalReportedDelta),
+    Math.abs(rowSumDelta - totalReportedDelta)
   );
 
   return {
-    startFY,
-    endFY,
-    consStart,
-    consEnd,
-    consDelta,
-    consPct: (consDelta / consStart) * 100,
-    oxyStart,
-    oxyEnd,
-    oxyDelta,
-    appStart,
-    appEnd,
-    appDelta,
-    exAppStart,
-    exAppEnd,
-    exAppDelta,
-    exAppRevPct,
-    pExAppWeightedPct: pExAppWeighted * 100,
-    exAppPriceEff,
-    exAppVolEff,
-    exAppPureVolPct,
-    elimDelta,
-    segments,
+    proxyId,
+    fpMeta,
+    cons,
+    rows,
+    commodityRows,
+    commFY25,
+    commFY26,
+    commDeltaGross,
+    totalPriceEff,
+    totalPricePct,
+    grossResidual,
+    discOps,
+    contResidual,
+    contResPct,
+    contDeltaReported,
+    contPctReported: (contDeltaReported / cons.fy25_continuing_ops) * 100,
+    fashionRow,
+    finRow,
+    otherRow,
     variance,
   };
 }
 
-function renderVerdictAndKPIs(m) {
-  const basisLabel = STATE.currency === "inr" ? "INR-adjusted" : "nominal USD";
-  const steelLabel = STATE.steelProxy === "iron_ore" ? "WB Iron Ore" : "FRED Steel HRC PPI";
+function computeModelWithRange() {
+  const active = computeForProxy(STATE.ferrous);
+  // India/Asia range across domestic TMT Low (-4%) and WB Iron Ore Asia (+1.15% INR)
+  const lowProxy = computeForProxy("india_tmt_low");
+  const asiaHighProxy = computeForProxy("wb_iron_ore");
 
-  let verdictHTML = "";
-  if (STATE.period === "FY25_FY26") {
-    const priceDir = m.pExAppWeightedPct >= 0 ? "tailwind" : "headwind";
-    verdictHTML = `
-      <strong>${m.startFY} → ${m.endFY} Street Read:</strong> Consolidated revenue fell <strong>${fmtPct(m.consPct)} (${fmtCr(m.consDelta, true)})</strong>, but Oxyzo grew <strong>${fmtCr(m.oxyDelta, true)}</strong> and Apparel expanded <strong>${fmtCr(m.appDelta, true)}</strong> — meaning <strong>Ex-Apparel Core Commerce fell ${fmtPct(m.exAppRevPct)} (${fmtCr(m.exAppDelta, true)})</strong>. Because ${basisLabel} commodity prices (${steelLabel}) were a <strong>${fmtPct(m.pExAppWeightedPct)} ${priceDir} (${fmtCr(m.exAppPriceEff, true)})</strong>, implied core volume &amp; SKU exits dropped <strong>${fmtPct(m.exAppPureVolPct)} (${fmtCr(m.exAppVolEff, true)})</strong> — validating management's low-margin exit narrative while raising the #1 IPO roadshow question: <em>how much is one-time pruning vs. core demand?</em>
-    `;
-  } else if (STATE.period === "FY24_FY26") {
-    verdictHTML = `
-      <strong>${m.startFY} → ${m.endFY} (2-Yr Exact Disclosed — Zero Apparel Estimate):</strong> Consolidated revenue grew <strong>${fmtPct(m.consPct)} (${fmtCr(m.consDelta, true)})</strong>, driven entirely by Apparel (<strong>₹843 Cr → ₹3,002 Cr, +256%</strong>) and Oxyzo (<strong>₹903 Cr → ₹1,494 Cr, +65%</strong>). Meanwhile, <strong>Ex-Apparel Core Commodities shrank ${fmtPct(m.exAppRevPct)} (${fmtCr(m.exAppDelta, true)})</strong> against a <strong>${fmtPct(m.pExAppWeightedPct)}</strong> ${basisLabel} price move — implying <strong>${fmtPct(m.exAppPureVolPct)}</strong> cumulative core volume/exit contraction over 2 years alongside +140 bps EBITDA expansion.
-    `;
-  } else {
-    verdictHTML = `
-      <strong>${m.startFY} → ${m.endFY} Expansion Year:</strong> Consolidated revenue grew <strong>${fmtPct(m.consPct)} (${fmtCr(m.consDelta, true)})</strong> even while ${basisLabel} commodity prices fell <strong>${fmtPct(m.pExAppWeightedPct)} (${fmtCr(m.exAppPriceEff, true)})</strong>. That implies core Ex-Apparel volume expanded <strong>${fmtPct(m.exAppPureVolPct)} (${fmtCr(m.exAppVolEff, true)})</strong> — setting the high base that management then pruned for margin in FY26.
-    `;
-  }
-  document.getElementById("verdict-text").innerHTML = verdictHTML;
+  const priceMin = Math.min(lowProxy.totalPriceEff, asiaHighProxy.totalPriceEff);
+  const priceMax = Math.max(lowProxy.totalPriceEff, asiaHighProxy.totalPriceEff);
+  const resMin = Math.min(lowProxy.contResidual, asiaHighProxy.contResidual);
+  const resMax = Math.max(lowProxy.contResidual, asiaHighProxy.contResidual);
+  const resPctMin = Math.min(lowProxy.contResPct, asiaHighProxy.contResPct);
+  const resPctMax = Math.max(lowProxy.contResPct, asiaHighProxy.contResPct);
 
-  // KPIs
-  const setKpi = (valId, subId, valText, subText, cls) => {
-    const el = document.getElementById(valId);
-    el.textContent = valText;
-    el.className = `kpi-value mono ${cls || ""}`;
-    document.getElementById(subId).textContent = subText;
+  const metalsLow = lowProxy.rows.find((r) => r.id === "metals");
+  const metalsHigh = asiaHighProxy.rows.find((r) => r.id === "metals");
+
+  return {
+    ...active,
+    range: {
+      priceMin,
+      priceMax,
+      resMin,
+      resMax,
+      resPctMin,
+      resPctMax,
+      metalsResMin: Math.min(metalsLow.residual, metalsHigh.residual),
+      metalsResMax: Math.max(metalsLow.residual, metalsHigh.residual),
+      metalsPriceSpreadPP: Math.abs(metalsHigh.pPct - metalsLow.pPct),
+    },
   };
+}
 
-  setKpi(
-    "kpi-cons-delta",
-    "kpi-cons-sub",
-    `${fmtPct(m.consPct)}`,
-    `${fmtCr(m.consStart)} → ${fmtCr(m.consEnd)} (${fmtCr(m.consDelta, true)})`,
-    clsSign(m.consDelta)
-  );
+function renderHeaderAndKPIs(m) {
+  const basisLabel = STATE.currency === "inr" ? "INR (FX-inclusive)" : "Nominal USD";
+  document.getElementById("active-view-label").textContent =
+    `Active View: FY25 → FY26 Continuing Operations (+6.0% LFL) · ${basisLabel} · ${m.fpMeta.short}`;
 
-  setKpi(
-    "kpi-exapp-delta",
-    "kpi-exapp-sub",
-    `${fmtPct(m.exAppRevPct)}`,
-    `${fmtCr(m.exAppStart)} → ${fmtCr(m.exAppEnd)} (${fmtCr(m.exAppDelta, true)})`,
-    clsSign(m.exAppDelta)
-  );
+  document.getElementById("verdict-text").innerHTML = `
+    <strong>Like-for-like continuing operations grew +6.0% (+₹1,153 Cr, ₹19,319 Cr → ₹20,472 Cr)</strong> once <strong>₹2,922 Cr of discontinued operations</strong> is carved out of FY25. Growth was carried by <strong>Fashion acquisition + organic scale (+₹2,452 Cr)</strong> and <strong>Financial Services (+₹208 Cr)</strong>. Across the three commodity verticals (Metals, Chemicals, Food &amp; Others), the public price effect under <strong>${m.fpMeta.short}</strong> is <strong>${fmtCr(m.totalPriceEff, true)} (${fmtPct(m.totalPricePct)})</strong>, leaving a continuing-operations <strong>unexplained residual of ${fmtCr(m.contResidual, true)}</strong> (India/Asia proxy range: <strong>${fmtCr(m.range.resMin, true)} to ${fmtCr(m.range.resMax, true)}</strong>, or <strong>${fmtPct(m.range.resPctMin)} to ${fmtPct(m.range.resPctMax)}</strong>) — capturing volume, mix, exits, manufacturing shift, and price-basis error.
+  `;
 
-  setKpi(
-    "kpi-price-delta",
-    "kpi-price-sub",
-    `${fmtPct(m.pExAppWeightedPct)}`,
-    `${fmtCr(m.exAppPriceEff, true)} blended (${STATE.currency.toUpperCase()} · ${steelLabel})`,
-    "amber"
-  );
+  document.getElementById("kpi-cont-delta").textContent = fmtPct(m.contPctReported);
+  document.getElementById("kpi-cont-sub").textContent =
+    `₹19,319 Cr → ₹20,472 Cr (${fmtCr(m.contDeltaReported, true)} LFL)`;
 
-  setKpi(
-    "kpi-vol-delta",
-    "kpi-vol-sub",
-    `${fmtPct(m.exAppPureVolPct)}`,
-    `${fmtCr(m.exAppVolEff, true)} residual (volume + SKU exits)`,
-    clsSign(m.exAppVolEff)
-  );
+  const priceEl = document.getElementById("kpi-price-delta");
+  priceEl.textContent = fmtCr(m.totalPriceEff, true);
+  priceEl.className = "kpi-value mono amber";
+  document.getElementById("kpi-price-sub").textContent =
+    `${fmtPct(m.totalPricePct)} blended · India/Asia range: ${fmtCr(m.range.priceMin, true)} to ${fmtCr(m.range.priceMax, true)}`;
 
-  // Reconciliation badge
+  const resEl = document.getElementById("kpi-res-delta");
+  resEl.textContent = `${fmtCr(m.range.resMin, true)} to ${fmtCr(m.range.resMax, true)}`;
+  resEl.className = `kpi-value mono ${clsSign(m.contResidual)}`;
+  document.getElementById("kpi-res-sub").textContent =
+    `Active (${m.fpMeta.short}): ${fmtCr(m.contResidual, true)} (${fmtPct(m.contResPct)}) · Vol, mix, exits, mfg & basis error`;
+
   const badge = document.getElementById("reconcile-badge");
   if (m.variance < 0.01) {
-    badge.textContent = "✓ Reconciled: ₹0 variance";
+    badge.textContent = "✓ Reconciled: ₹0 variance (all segments & totals)";
     badge.className = "reconcile-pill";
   } else {
     badge.textContent = `⚠ Variance: ₹${m.variance.toFixed(2)} Cr`;
@@ -322,7 +287,6 @@ function renderVerdictAndKPIs(m) {
   }
 }
 
-// Custom Chart.js plugin to draw value labels cleanly on waterfall bars
 const waterfallLabelPlugin = {
   id: "waterfallLabels",
   afterDatasetsDraw(chart) {
@@ -331,12 +295,12 @@ const waterfallLabelPlugin = {
     const meta = chart.getDatasetMeta(0);
     const labels = chart.config._wfLabels || [];
     ctx.save();
-    ctx.font = "600 11px 'JetBrains Mono', monospace";
+    ctx.font = "600 10.5px 'JetBrains Mono', monospace";
     ctx.textAlign = "center";
     meta.data.forEach((bar, i) => {
       const text = labels[i];
       if (!text) return;
-      const isTotal = i === 0 || i === meta.data.length - 1;
+      const isTotal = i === 0 || i === 2 || i === meta.data.length - 1;
       ctx.fillStyle = isTotal ? "#0f2942" : "#334155";
       const yTop = Math.min(bar.y, bar.base);
       ctx.fillText(text, bar.x, yTop - 6);
@@ -347,21 +311,20 @@ const waterfallLabelPlugin = {
 Chart.register(waterfallLabelPlugin);
 
 function renderWaterfalls(m) {
-  document.getElementById("wf-cons-title").textContent = `Consolidated Revenue Bridge: ${m.startFY} → ${m.endFY} (₹ Cr)`;
-  document.getElementById("wf-seg-title").textContent = `Segment Price vs. Implied Volume: ${m.startFY} → ${m.endFY} (₹ Cr)`;
-
-  // 1. Consolidated Floating-Bar Waterfall
+  // 1. Consolidated Bridge: FY25 Reported (22,241) -> Discontinued Ops (-2,922) -> FY25 Continuing (19,319)
+  //    -> Commodity Price Effect -> Unexplained Residual (Continuing Ops) -> Fashion: Acq + Growth (+2,452)
+  //    -> Financial Services (+208) -> Other Commerce (+47) -> FY26 Continuing (20,472)
   const steps = [
-    { label: `${m.startFY}\nReported`, val: m.consStart, type: "total" },
-    { label: "Oxyzo\nFinancing", val: m.oxyDelta, type: "step" },
-    { label: "Apparel\nVertical", val: m.appDelta, type: "step" },
-    { label: "Ex-Apparel\nPrice Eff.", val: m.exAppPriceEff, type: "price" },
-    { label: "Implied Vol\n& SKU Exits", val: m.exAppVolEff, type: "step" },
+    { label: "FY25\nReported", val: m.cons.fy25_total_reported, type: "total" },
+    { label: "Discontinued\nOperations", val: -m.discOps, type: "disc" },
+    { label: "FY25\nContinuing", val: m.cons.fy25_continuing_ops, type: "subtotal" },
+    { label: "Commodity\nPrice Eff.", val: m.totalPriceEff, type: "price" },
+    { label: "Unexplained\nResidual", val: m.contResidual, type: "step" },
+    { label: "Fashion:\nAcq+Growth", val: m.fashionRow.dR, type: "acq" },
+    { label: "Financial\nServices", val: m.finRow.dR, type: "step" },
+    { label: "Other\nCommerce", val: m.otherRow.dR, type: "step" },
+    { label: "FY26\nContinuing", val: m.cons.fy26_continuing_ops, type: "total" },
   ];
-  if (Math.abs(m.elimDelta) >= 1) {
-    steps.push({ label: "Interco\nElim.", val: m.elimDelta, type: "step" });
-  }
-  steps.push({ label: `${m.endFY}\nReported`, val: m.consEnd, type: "total" });
 
   let running = 0;
   const barData = [];
@@ -369,27 +332,24 @@ function renderWaterfalls(m) {
   const wfLabels = [];
 
   steps.forEach((s, idx) => {
-    if (s.type === "total") {
+    if (s.type === "total" || s.type === "subtotal") {
       barData.push([0, s.val]);
-      barColors.push("#0f2942");
+      barColors.push(s.type === "total" ? "#0f2942" : "#334155");
       wfLabels.push(`₹${Math.round(s.val).toLocaleString("en-IN")}`);
-      if (idx === 0) running = s.val;
+      running = s.val;
     } else {
       const start = running;
       const end = running + s.val;
       barData.push([Math.min(start, end), Math.max(start, end)]);
       running = end;
-      if (s.type === "price") {
-        barColors.push("#d97706");
-      } else {
-        barColors.push(s.val >= 0 ? "#0f766e" : "#b91c1c");
-      }
+      if (s.type === "price") barColors.push("#d97706");
+      else if (s.type === "disc") barColors.push("#991b1b");
+      else if (s.type === "acq") barColors.push("#1d4ed8");
+      else barColors.push(s.val >= 0 ? "#0f766e" : "#b91c1c");
       const sign = s.val >= 0 ? "+" : "−";
       wfLabels.push(`${sign}${Math.abs(Math.round(s.val)).toLocaleString("en-IN")}`);
     }
   });
-
-  const maxVal = Math.max(...barData.map((b) => b[1])) * 1.12;
 
   if (wfChart) wfChart.destroy();
   const ctx1 = document.getElementById("consolidatedWaterfallChart").getContext("2d");
@@ -403,22 +363,23 @@ function renderWaterfalls(m) {
           backgroundColor: barColors,
           borderRadius: 4,
           borderSkipped: false,
-          barPercentage: 0.62,
+          barPercentage: 0.66,
         },
       ],
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
+      layout: { padding: { top: 20, right: 8, left: 4, bottom: 0 } },
       plugins: {
         legend: { display: false },
         tooltip: {
           callbacks: {
             label: (ctx) => {
               const s = steps[ctx.dataIndex];
-              return s.type === "total"
-                ? `Reported: ${fmtCr(s.val)}`
-                : `Impact: ${fmtCr(s.val, true)}`;
+              return s.type === "total" || s.type === "subtotal"
+                ? `Level: ${fmtCr(s.val)}`
+                : `Bridge Step: ${fmtCr(s.val, true)}`;
             },
           },
         },
@@ -426,7 +387,7 @@ function renderWaterfalls(m) {
       scales: {
         y: {
           beginAtZero: true,
-          max: Math.ceil(maxVal / 2000) * 2000,
+          max: 25500,
           grid: { color: "#eceae3" },
           ticks: {
             font: { family: "'JetBrains Mono', monospace", size: 11 },
@@ -435,7 +396,7 @@ function renderWaterfalls(m) {
         },
         x: {
           grid: { display: false },
-          ticks: { font: { family: "'Inter', sans-serif", size: 11 } },
+          ticks: { font: { family: "'Inter', sans-serif", size: 10.5 } },
         },
       },
     },
@@ -443,25 +404,34 @@ function renderWaterfalls(m) {
   wfChart.config._wfLabels = wfLabels;
   wfChart.update();
 
-  // 2. Segment Price vs Implied Volume Split
-  const plotSegs = m.segments.filter((s) => s.id !== "elim");
+  // 2. Segment Price vs Unexplained Residual (Audited Note 30 Verticals)
+  const plotSegs = m.rows.filter((r) => r.id !== "other_commerce");
   if (segChart) segChart.destroy();
   const ctx2 = document.getElementById("segmentDecompChart").getContext("2d");
   segChart = new Chart(ctx2, {
     type: "bar",
     data: {
-      labels: plotSegs.map((s) => s.name.replace(" (Ferrous & Aluminium)", "").replace(" Financial Services", "")),
+      labels: plotSegs.map((s) =>
+        s.name
+          .replace(" (Ferrous & Non-Ferrous)", "")
+          .replace(" (incl. Petroleum)", "")
+          .replace(" (Acquisition + Organic Growth)", " (Acq+Growth)")
+          .replace(" (Audited Segment)", "")
+      ),
       datasets: [
         {
-          label: "Price Effect (₹ Cr)",
+          label: "Commodity Price Effect (₹ Cr)",
           data: plotSegs.map((s) => Math.round(s.priceEff)),
           backgroundColor: "#d97706",
           borderRadius: 4,
         },
         {
-          label: "Implied Volume / Mix (₹ Cr)",
-          data: plotSegs.map((s) => Math.round(s.volEff)),
-          backgroundColor: plotSegs.map((s) => (s.volEff >= 0 ? "#0f766e" : "#b91c1c")),
+          label: "Unexplained Residual / Growth (₹ Cr)",
+          data: plotSegs.map((s) => Math.round(s.residual)),
+          backgroundColor: plotSegs.map((s) => {
+            if (s.id === "fashion") return "#1d4ed8";
+            return s.residual >= 0 ? "#0f766e" : "#b91c1c";
+          }),
           borderRadius: 4,
         },
       ],
@@ -470,6 +440,7 @@ function renderWaterfalls(m) {
       responsive: true,
       maintainAspectRatio: false,
       indexAxis: "y",
+      layout: { padding: { top: 4, right: 12, left: 4, bottom: 0 } },
       plugins: {
         legend: {
           position: "top",
@@ -499,75 +470,106 @@ function renderWaterfalls(m) {
 }
 
 function renderSummaryTable(m) {
-  document.getElementById("th-start").textContent = `${m.startFY} (₹ Cr)`;
-  document.getElementById("th-end").textContent = `${m.endFY} (₹ Cr)`;
-
   const tbody = document.getElementById("summary-tbody");
-  tbody.innerHTML = m.segments
+
+  const segRowsHTML = m.rows
     .map((s) => {
-      const badgeHTML = s.badge ? `<span class="seg-badge ${s.badgeCls}">${s.badge}</span>` : "";
       const priceCell =
-        s.pChgPct === null
-          ? `<span class="mono">₹0 Cr</span><span class="cell-sub">Non-commodity</span>`
-          : `<span class="mono amber">${fmtCr(s.priceEff, true)}</span><span class="cell-sub mono">${fmtPct(s.pChgPct)} idx</span>`;
-      const volCell =
-        s.pureVolPct === null
-          ? `<span class="mono">${fmtCr(s.volEff, true)}</span><span class="cell-sub">Accounting plug</span>`
-          : `<span class="mono ${clsSign(s.volEff)}">${fmtCr(s.volEff, true)}</span><span class="cell-sub mono">${fmtPct(s.pureVolPct)} pure vol</span>`;
+        s.pPct === null
+          ? `<span class="mono">₹0 Cr</span><span class="cell-sub">${s.id === "fashion" ? "Excluded (Acq+Growth)" : "Non-commodity"}</span>`
+          : `<span class="mono amber">${fmtCr(s.priceEff, true)}</span><span class="cell-sub mono">${fmtPct(s.pPct)} idx</span>`;
+
+      let resSub = "";
+      if (s.id === "metals") {
+        resSub = `Range: ${fmtCr(m.range.metalsResMin, true)} to ${fmtCr(m.range.metalsResMax, true)}`;
+      } else if (s.pureResPct !== null) {
+        resSub = `${fmtPct(s.pureResPct)} residual rate`;
+      } else if (s.id === "fashion") {
+        resSub = `Acquisition + organic`;
+      } else {
+        resSub = `Reported growth`;
+      }
+
+      const resColor = s.id === "fashion" ? "pos" : clsSign(s.residual);
 
       return `
         <tr>
-          <td><span class="seg-name">${s.name}</span>${badgeHTML}</td>
-          <td class="num mono">${Math.round(s.r0).toLocaleString("en-IN")}</td>
-          <td class="num mono">${Math.round(s.r1).toLocaleString("en-IN")}</td>
+          <td><span class="seg-name">${s.name}</span><span class="seg-badge ${s.badgeCls}">${s.badge}</span></td>
+          <td class="num mono">${fmtCrExact(s.fy25)}</td>
+          <td class="num mono">${fmtCrExact(s.fy26)}</td>
           <td class="num">
             <span class="mono ${clsSign(s.dR)}">${fmtCr(s.dR, true)}</span>
             <span class="cell-sub mono">${fmtPct(s.revPct)}</span>
           </td>
           <td class="num">${priceCell}</td>
-          <td class="num">${volCell}</td>
+          <td class="num">
+            <span class="mono ${resColor}">${fmtCr(s.residual, true)}</span>
+            <span class="cell-sub mono">${resSub}</span>
+          </td>
           <td class="assumption-cell">${s.assumption}</td>
         </tr>
       `;
     })
     .join("");
 
-  const totalPrice = m.segments.reduce((a, s) => a + s.priceEff, 0);
-  const totalVol = m.segments.reduce((a, s) => a + s.volEff, 0);
+  // Explicit Discontinued Operations rebase row so table matches Consolidated Waterfall & KPIs identically
+  const discRowHTML = `
+    <tr class="row-subtotal">
+      <td><span class="seg-name">Less: FY25 Discontinued Operations Rebase</span><span class="seg-badge disc">Audited Rebase</span></td>
+      <td class="num mono">−2,922</td>
+      <td class="num mono">0</td>
+      <td class="num">
+        <span class="mono pos">+₹2,922 Cr</span>
+        <span class="cell-sub mono">Removes FY25 disc.</span>
+      </td>
+      <td class="num"><span class="mono">₹0 Cr</span><span class="cell-sub">Scope carve-out</span></td>
+      <td class="num">
+        <span class="mono pos">+₹2,922 Cr</span>
+        <span class="cell-sub mono">Offsets gross residual</span>
+      </td>
+      <td class="assumption-cell">Rebases FY25 reported ₹22,241 Cr to audited FY25 continuing operations ₹19,319 Cr [AR-FY26].</td>
+    </tr>
+  `;
 
+  tbody.innerHTML = segRowsHTML + discRowHTML;
+
+  // Footer: Continuing Operations Total (Exact match to KPIs and Waterfall!)
   document.getElementById("summary-tfoot").innerHTML = `
     <tr>
-      <td>Consolidated Total (Reconciled)</td>
-      <td class="num mono">${Math.round(m.consStart).toLocaleString("en-IN")}</td>
-      <td class="num mono">${Math.round(m.consEnd).toLocaleString("en-IN")}</td>
+      <td>Continuing Operations Total (Reconciled)</td>
+      <td class="num mono">19,319</td>
+      <td class="num mono">20,472</td>
       <td class="num">
-        <span class="mono ${clsSign(m.consDelta)}">${fmtCr(m.consDelta, true)}</span>
-        <span class="cell-sub mono">${fmtPct(m.consPct)}</span>
+        <span class="mono pos">${fmtCr(m.contDeltaReported, true)}</span>
+        <span class="cell-sub mono">${fmtPct(m.contPctReported)} LFL</span>
       </td>
       <td class="num">
-        <span class="mono amber">${fmtCr(totalPrice, true)}</span>
-        <span class="cell-sub mono">${fmtPct((totalPrice / m.consStart) * 100)} of cons.</span>
+        <span class="mono amber">${fmtCr(m.totalPriceEff, true)}</span>
+        <span class="cell-sub mono">3-vert commodity price</span>
       </td>
       <td class="num">
-        <span class="mono ${clsSign(totalVol)}">${fmtCr(totalVol, true)}</span>
-        <span class="cell-sub mono">${fmtPct((totalVol / m.consStart) * 100)} of cons.</span>
+        <span class="mono ${clsSign(m.contResidual)}">${fmtCr(m.contResidual, true)}</span>
+        <span class="cell-sub mono">Range: ${fmtCr(m.range.resMin, true)} to ${fmtCr(m.range.resMax, true)}</span>
       </td>
-      <td class="assumption-cell">Sum of Price + Implied Volume = <strong>${fmtCr(totalPrice + totalVol, true)}</strong> (exact match to Reported Δ).</td>
+      <td class="assumption-cell">
+        <strong>One Total:</strong> Price (${fmtCr(m.totalPriceEff, true)}) + Continuing Residual (${fmtCr(m.contResidual, true)}) + Fashion (${fmtCr(m.fashionRow.dR, true)}) + FinSvc (${fmtCr(m.finRow.dR, true)}) + Other (${fmtCr(m.otherRow.dR, true)}) = <strong>${fmtCr(m.contDeltaReported, true)}</strong> (₹0 variance).
+      </td>
     </tr>
   `;
 }
 
 function renderCommodityTrendChart() {
   const months = DATA.meta.months;
-  const field = STATE.currency === "inr" ? "indexed_inr" : "indexed_usd";
+  const wbField = STATE.currency === "inr" ? "indexed_inr" : "indexed_usd";
   const fx = DATA.fx_usdinr;
   const fxBase = fx.fy_avg.FY24;
   const fxIndexed = fx.monthly.map((v) => Number(((v / fxBase) * 100).toFixed(2)));
+  const basisLabel = STATE.currency === "inr" ? "INR (FX-inclusive)" : "Nominal USD";
 
   const datasets = [
     {
-      label: STATE.steelProxy === "iron_ore" ? "Iron Ore (WB)" : "Steel HRC PPI (FRED)",
-      data: DATA.commodities[STATE.steelProxy][field],
+      label: `WB Iron Ore (${basisLabel})`,
+      data: DATA.commodities.iron_ore[wbField],
       borderColor: "#0f2942",
       backgroundColor: "#0f2942",
       borderWidth: 2.2,
@@ -575,8 +577,8 @@ function renderCommodityTrendChart() {
       tension: 0.2,
     },
     {
-      label: "Aluminium (WB LME)",
-      data: DATA.commodities.aluminum[field],
+      label: `WB Aluminium LME (${basisLabel})`,
+      data: DATA.commodities.aluminum[wbField],
       borderColor: "#0f766e",
       backgroundColor: "#0f766e",
       borderWidth: 2,
@@ -584,8 +586,8 @@ function renderCommodityTrendChart() {
       tension: 0.2,
     },
     {
-      label: "Polymers PPI (FRED)",
-      data: DATA.commodities.polymers[field],
+      label: "FRED Plastic Resins PPI (No FX)",
+      data: DATA.commodities.polymers_ppi.indexed_usd,
       borderColor: "#d97706",
       backgroundColor: "#d97706",
       borderWidth: 2,
@@ -593,8 +595,8 @@ function renderCommodityTrendChart() {
       tension: 0.2,
     },
     {
-      label: "Agri 6-Item Basket (WB)",
-      data: DATA.commodities.agri_basket[field],
+      label: `WB 6-Item Agri Basket (${basisLabel})`,
+      data: DATA.commodities.agri_basket[wbField],
       borderColor: "#7c3aed",
       backgroundColor: "#7c3aed",
       borderWidth: 1.8,
@@ -602,7 +604,7 @@ function renderCommodityTrendChart() {
       tension: 0.2,
     },
     {
-      label: "USD/INR Spot (FRED)",
+      label: "FRED USD/INR Spot (DEXINUS)",
       data: fxIndexed,
       borderColor: "#b91c1c",
       backgroundColor: "#b91c1c",
@@ -621,6 +623,7 @@ function renderCommodityTrendChart() {
     options: {
       responsive: true,
       maintainAspectRatio: false,
+      layout: { padding: { top: 6, right: 12, left: 10, bottom: 4 } },
       interaction: { mode: "index", intersect: false },
       plugins: {
         legend: {
@@ -639,8 +642,10 @@ function renderCommodityTrendChart() {
           ticks: { font: { family: "'JetBrains Mono', monospace", size: 11 } },
           title: {
             display: true,
-            text: `Index (FY24 Avg = 100 · ${STATE.currency.toUpperCase()})`,
-            font: { size: 11 },
+            text: `Index (FY24 Avg = 100)`,
+            padding: { bottom: 6 },
+            font: { size: 11.5, weight: "600" },
+            color: "#334155",
           },
         },
         x: {
@@ -655,14 +660,13 @@ function renderCommodityTrendChart() {
   });
 
   document.getElementById("fx-strip").innerHTML = `
-    <span><strong>USD/INR FY Averages:</strong> FY24 ₹${fx.fy_avg.FY24.toFixed(2)} → FY25 ₹${fx.fy_avg.FY25.toFixed(2)} (${fmtPct(fx.pct_change.FY24_FY25)}) → FY26 ₹${fx.fy_avg.FY26.toFixed(2)} (<strong>${fmtPct(fx.pct_change.FY25_FY26)}</strong> YoY)</span>
-    <span><strong>Pink Sheet Release:</strong> ${DATA.meta.pink_sheet_updated}</span>
+    <span><strong>USD/INR FY Averages (DEXINUS):</strong> FY24 ₹${fx.fy_avg.FY24.toFixed(2)} → FY25 ₹${fx.fy_avg.FY25.toFixed(2)} (${fmtPct(fx.pct_change.FY24_FY25)}) → FY26 ₹${fx.fy_avg.FY26.toFixed(2)} (<strong>${fmtPct(fx.pct_change.FY25_FY26)}</strong> YoY)</span>
+    <span><strong>Pink Sheet Release:</strong> ${DATA.meta.pink_sheet_updated} · <strong>Note:</strong> FRED PPIs are kept in native index terms (no FX conversion).</span>
   `;
 }
 
 function renderSources() {
-  const el = document.getElementById("sources-list");
-  el.innerHTML = DATA.sources
+  document.getElementById("sources-list").innerHTML = DATA.sources
     .map(
       (s) => `
       <div class="source-item">
@@ -677,33 +681,9 @@ function renderSources() {
     .join("");
 }
 
-function updateSliderUI() {
-  document.getElementById("val-metals").textContent = `${STATE.weights.metals}%`;
-  document.getElementById("val-polymers").textContent = `${STATE.weights.polymers}%`;
-  document.getElementById("val-agri").textContent = `${STATE.weights.agri}%`;
-  document.getElementById("agri-bar-fill").style.width = `${STATE.weights.agri}%`;
-  document.getElementById("val-apparel25").textContent = `₹${STATE.apparelFY25.toLocaleString("en-IN")} Cr`;
-
-  const appBox = document.getElementById("apparel-slider-box");
-  if (STATE.period === "FY24_FY26") {
-    appBox.classList.add("disabled");
-    document.getElementById("note-apparel25").textContent =
-      "Disabled in 2-Yr Exact mode: both FY24 (₹843 Cr) and FY26 (₹3,002 Cr) are publicly disclosed.";
-  } else {
-    appBox.classList.remove("disabled");
-    document.getElementById("note-apparel25").textContent =
-      "FY24 (₹843 Cr) & FY26 (₹3,002 Cr) are exact; switch to 2-Yr Exact to remove this estimate.";
-  }
-
-  document.getElementById("note-metals").textContent = `Indexed to 75% ${
-    STATE.steelProxy === "iron_ore" ? "WB Iron Ore" : "FRED Steel HRC PPI"
-  } + 25% LME Aluminium`;
-}
-
 function renderAll() {
-  updateSliderUI();
-  const model = computeModel();
-  renderVerdictAndKPIs(model);
+  const model = computeModelWithRange();
+  renderHeaderAndKPIs(model);
   renderWaterfalls(model);
   renderSummaryTable(model);
   renderCommodityTrendChart();
@@ -712,7 +692,7 @@ function renderAll() {
 function bindEvents() {
   const bindPills = (containerId, attr, stateKey) => {
     document.getElementById(containerId).addEventListener("click", (e) => {
-      const btn = e.target.closest("button[data-" + attr + "]");
+      const btn = e.target.closest(`button[data-${attr}]`);
       if (!btn) return;
       document
         .querySelectorAll(`#${containerId} .pill`)
@@ -723,49 +703,8 @@ function bindEvents() {
     });
   };
 
-  bindPills("period-toggle", "period", "period");
   bindPills("currency-toggle", "currency", "currency");
-  bindPills("steel-toggle", "steel", "steelProxy");
-
-  const sMetals = document.getElementById("slider-metals");
-  const sPolymers = document.getElementById("slider-polymers");
-  const sApparel = document.getElementById("slider-apparel25");
-
-  sMetals.addEventListener("input", () => {
-    let m = parseInt(sMetals.value, 10);
-    let p = STATE.weights.polymers;
-    if (m + p > 95) {
-      p = 95 - m;
-      sPolymers.value = p;
-    }
-    STATE.weights = { metals: m, polymers: p, agri: 100 - m - p };
-    renderAll();
-  });
-
-  sPolymers.addEventListener("input", () => {
-    let p = parseInt(sPolymers.value, 10);
-    let m = STATE.weights.metals;
-    if (m + p > 95) {
-      m = 95 - p;
-      sMetals.value = m;
-    }
-    STATE.weights = { metals: m, polymers: p, agri: 100 - m - p };
-    renderAll();
-  });
-
-  sApparel.addEventListener("input", () => {
-    STATE.apparelFY25 = parseInt(sApparel.value, 10);
-    renderAll();
-  });
-
-  document.getElementById("btn-reset-weights").addEventListener("click", () => {
-    STATE.weights = { metals: 55, polymers: 25, agri: 20 };
-    STATE.apparelFY25 = 1600;
-    sMetals.value = 55;
-    sPolymers.value = 25;
-    sApparel.value = 1600;
-    renderAll();
-  });
+  bindPills("ferrous-toggle", "ferrous", "ferrous");
 }
 
 async function init() {

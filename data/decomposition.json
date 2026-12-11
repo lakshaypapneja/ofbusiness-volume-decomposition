@@ -38,8 +38,7 @@
       "2026-01",
       "2026-02",
       "2026-03"
-    ],
-    "generated_note": "All monthly commodity series pulled directly from World Bank Pink Sheet (Dec 2026) and FRED/BLS."
+    ]
   },
   "fx_usdinr": {
     "fy_avg": {
@@ -49,8 +48,7 @@
     },
     "pct_change": {
       "FY24_FY25": 2.15,
-      "FY25_FY26": 4.51,
-      "FY24_FY26": 6.76
+      "FY25_FY26": 4.51
     },
     "monthly": [
       81.97,
@@ -89,180 +87,134 @@
       90.9,
       90.75,
       92.82
-    ],
-    "source": "FRED / Federal Reserve H.10 (DEXINUS)",
-    "source_url": "https://fred.stlouisfed.org/series/DEXINUS"
+    ]
   },
-  "financials": {
-    "consolidated_revenue": {
-      "FY24": 19296,
-      "FY25": 22241,
-      "FY26": 20645
+  "audited": {
+    "version_date": "December 11, 2026",
+    "filings_used": [
+      "OFB Tech Ltd. FY26 Annual Report (Consolidated Financial Statements, Continuing Operations P&L & Note 30 Segment Disclosures)",
+      "OFB Tech Ltd. FY26 Financial Results Press Release (July 29, 2026)",
+      "World Bank Commodity Markets Pink Sheet (CMO-Historical-Data-Monthly.xlsx, Dec 2, 2026)",
+      "FRED / US BLS PPI (WPU101707, WPU066) & Federal Reserve H.10 FX (DEXINUS)"
+    ],
+    "consolidated": {
+      "fy25_total_reported": 22241.0,
+      "fy25_discontinued_ops": 2922.0,
+      "fy25_continuing_ops": 19319.0,
+      "fy26_continuing_ops": 20472.0,
+      "fy26_commerce_segment": 19056.0,
+      "fy26_financial_services_segment": 1415.0,
+      "fy25_pat": 597.0,
+      "fy26_pat": 724.0
     },
-    "consolidated_pat": {
-      "FY24": 603,
-      "FY25": 597,
-      "FY26": 724
+    "ebitda": {
+      "basis_label": "Commerce EBITDA (FY25\u2013FY26)",
+      "fy25": 558.0,
+      "fy26": 769.0,
+      "growth_pct": 37.9,
+      "margin_fy25_pct": 2.6,
+      "margin_fy26_pct": 4.0,
+      "footnote": "Using consistent \u20b9558 Cr \u2192 \u20b9769 Cr (+37.9%, margin 2.6% \u2192 4.0%). An alternate FY25 base of \u20b9575 Cr implies +33.7%, while the July 29, 2026 press release headlines +39% YoY."
     },
-    "oxyzo_revenue": {
-      "FY24": 903,
-      "FY25": 1207,
-      "FY26": 1494
+    "oxyzo": {
+      "metric_name": "Oxyzo Loan Book (FY26 Annual Report)",
+      "fy25_loan_book": 8417.0,
+      "fy26_loan_book": 10706.0,
+      "growth_pct": 27.2,
+      "gnpa_pct": 0.75,
+      "footnote": "Annual report loan book \u20b910,706 Cr (+27.2% YoY vs \u20b98,417 Cr). Press release separately cites \u20b911,800 Cr total asset base (+28% YoY); only one basis is used here so base and growth rate match."
     },
-    "oxyzo_pat": {
-      "FY24": 291,
-      "FY25": 339,
-      "FY26": 375
+    "note30_segments": [
+      {
+        "id": "metals",
+        "name": "Metals (Ferrous & Non-Ferrous)",
+        "category": "commodity",
+        "fy25": 13067.0,
+        "fy26": 10434.0,
+        "source_ref": "FY26 Annual Report, Note 30 (Disaggregated Revenue)"
+      },
+      {
+        "id": "chemicals",
+        "name": "Chemicals (incl. Petroleum)",
+        "category": "commodity",
+        "fy25": 3511.0,
+        "fy26": 3663.0,
+        "source_ref": "FY26 Annual Report, Note 30 (Disaggregated Revenue)"
+      },
+      {
+        "id": "food_others",
+        "name": "Food Processing & Others",
+        "category": "commodity",
+        "fy25": 3631.0,
+        "fy26": 1636.0,
+        "source_ref": "FY26 Annual Report, Note 30 (Disaggregated Revenue)"
+      },
+      {
+        "id": "fashion",
+        "name": "Fashion (Acquisition + Organic Growth)",
+        "category": "fashion",
+        "fy25": 375.6,
+        "fy26": 2828.0,
+        "source_ref": "FY26 Annual Report, Note 30 (FY25 \u20b9375.6 Cr \u2192 FY26 \u20b92,828 Cr; includes Indian Designs acquisition)"
+      },
+      {
+        "id": "other_commerce",
+        "name": "Other Commerce & Services",
+        "category": "non_commodity",
+        "fy25": 449.4,
+        "fy26": 496.0,
+        "source_ref": "Balances Note 30 verticals (\u20b918,561 Cr) to audited FY26 Commerce segment (\u20b919,056 Cr, \u20b91 Cr rounding)"
+      },
+      {
+        "id": "financial_services",
+        "name": "Financial Services (Audited Segment)",
+        "category": "non_commodity",
+        "fy25": 1207.0,
+        "fy26": 1415.0,
+        "source_ref": "FY26 Annual Report, Note 30 Segment Revenue (\u20b919,056 Cr Commerce + \u20b91,415 Cr Financial Services = \u20b920,472 Cr)"
+      }
+    ]
+  },
+  "ferrous_proxies": {
+    "india_tmt": {
+      "id": "india_tmt",
+      "label": "Indian Domestic Mild Steel / TMT (Default)",
+      "short": "India Mild Steel / TMT",
+      "pct_inr_fy25_fy26": -3.0,
+      "pct_usd_fy25_fy26": -7.19,
+      "basis_note": "Midpoint of Indian domestic TMT/rebar (-3% to -4% YoY) & BigMint India Steel Composite (-2% YoY) in FY26, native INR."
     },
-    "oxyzo_aum": {
-      "FY24": 6500,
-      "FY25": 8427,
-      "FY26": 11822
+    "india_tmt_low": {
+      "id": "india_tmt_low",
+      "label": "India Domestic TMT / Rebar Low (-4.0%)",
+      "short": "India TMT Low",
+      "pct_inr_fy25_fy26": -4.0,
+      "pct_usd_fy25_fy26": -8.14,
+      "basis_note": "Lower bound of FY26 domestic TMT/structural steel softness (-4% YoY in INR)."
     },
-    "commerce_revenue": {
-      "FY24": 18393,
-      "FY25": 21034,
-      "FY26": 19174
+    "wb_iron_ore": {
+      "id": "wb_iron_ore",
+      "label": "World Bank Iron Ore CFR Asia (+1.15% INR)",
+      "short": "WB Iron Ore (Asia)",
+      "pct_inr_fy25_fy26": 1.15,
+      "pct_usd_fy25_fy26": -3.33,
+      "basis_note": "World Bank Pink Sheet Iron Ore CFR China (-3.33% USD, +1.15% INR FX-inclusive). Upper bound of Asia/India ferrous proxies (~4.5 pp spread vs domestic TMT)."
     },
-    "commerce_ebitda": {
-      "FY25": 575,
-      "FY26": 769
-    },
-    "commerce_ebitda_margin_pct": {
-      "FY25": 2.6,
-      "FY26": 4.0
-    },
-    "commerce_ocf": {
-      "FY25": 715,
-      "FY26": 1302
-    },
-    "commerce_fcff": {
-      "FY26": 390
-    },
-    "apparel_revenue": {
-      "FY24": 843,
-      "FY25": 1600,
-      "FY26": 3002,
-      "FY25_is_estimated": true
-    },
-    "ex_apparel_commerce": {
-      "FY24": 17550,
-      "FY25": 19434,
-      "FY26": 16172
+    "fred_steel_ppi": {
+      "id": "fred_steel_ppi",
+      "label": "FRED US Steel Sheet & Strip PPI (+10.50%, No FX)",
+      "short": "FRED US Steel PPI",
+      "pct_inr_fy25_fy26": 10.5,
+      "pct_usd_fy25_fy26": 10.5,
+      "basis_note": "US BLS WPU101707 (no FX conversion applied). Included for sensitivity only; reflects US Section 232 tariff inflation, not Indian domestic mill pricing."
     }
   },
   "commodities": {
-    "steel_hrc": {
-      "label": "Steel Sheet & Strip (HRC Proxy)",
-      "short": "Steel (HRC)",
-      "unit": "Index (1982=100)",
-      "source": "FRED / US BLS PPI (WPU101707)",
-      "source_url": "https://fred.stlouisfed.org/series/WPU101707",
-      "note": "World Bank Pink Sheet discontinued its steel index; BLS Steel Mill Sheet & Strip PPI is used alongside World Bank Iron Ore.",
-      "fy_usd": {
-        "FY24": 395.97,
-        "FY25": 345.75,
-        "FY26": 382.04
-      },
-      "fy_inr": {
-        "FY24": 32777.29,
-        "FY25": 29217.63,
-        "FY26": 33776.03
-      },
-      "pct_usd": {
-        "FY24_FY25": -12.68,
-        "FY25_FY26": 10.5,
-        "FY24_FY26": -3.52
-      },
-      "pct_inr": {
-        "FY24_FY25": -10.86,
-        "FY25_FY26": 15.6,
-        "FY24_FY26": 3.05
-      },
-      "indexed_usd": [
-        95.38,
-        100.25,
-        103.41,
-        100.14,
-        98.28,
-        91.36,
-        91.16,
-        91.19,
-        104.51,
-        109.4,
-        114.68,
-        100.23,
-        97.38,
-        98.02,
-        94.75,
-        90.07,
-        84.66,
-        84.26,
-        82.0,
-        84.84,
-        81.36,
-        79.45,
-        81.1,
-        89.93,
-        98.4,
-        97.32,
-        97.99,
-        94.75,
-        94.0,
-        90.83,
-        90.44,
-        92.84,
-        96.24,
-        99.85,
-        102.36,
-        102.78
-      ],
-      "indexed_inr": [
-        94.45,
-        99.67,
-        102.72,
-        99.39,
-        98.33,
-        91.68,
-        91.64,
-        91.72,
-        105.11,
-        109.84,
-        114.92,
-        100.53,
-        98.1,
-        98.74,
-        95.53,
-        90.96,
-        85.79,
-        85.29,
-        83.22,
-        86.44,
-        83.51,
-        82.8,
-        85.3,
-        94.0,
-        101.73,
-        100.22,
-        101.66,
-        98.63,
-        99.44,
-        96.91,
-        96.55,
-        99.65,
-        104.68,
-        109.65,
-        112.21,
-        115.24
-      ]
-    },
     "iron_ore": {
       "label": "Iron Ore (CFR China Spot)",
-      "short": "Iron Ore",
       "unit": "$/dmtu",
-      "source": "World Bank Pink Sheet (BL)",
-      "source_url": "https://www.worldbank.org/en/research/commodity-markets",
-      "note": "Primary global ferrous feedstock benchmark.",
+      "source": "World Bank Pink Sheet (Col BL)",
+      "apply_fx": true,
       "fy_usd": {
         "FY24": 119.91,
         "FY25": 103.98,
@@ -273,16 +225,8 @@
         "FY25": 8788.84,
         "FY26": 8889.83
       },
-      "pct_usd": {
-        "FY24_FY25": -13.28,
-        "FY25_FY26": -3.33,
-        "FY24_FY26": -16.17
-      },
-      "pct_inr": {
-        "FY24_FY25": -11.48,
-        "FY25_FY26": 1.15,
-        "FY24_FY26": -10.46
-      },
+      "pct_usd_fy25_fy26": -3.33,
+      "pct_inr_fy25_fy26": 1.15,
       "indexed_usd": [
         97.91,
         87.73,
@@ -361,12 +305,10 @@
       ]
     },
     "aluminum": {
-      "label": "Aluminium (LME Primary)",
-      "short": "Aluminium",
+      "label": "Aluminium (LME Primary Cash)",
       "unit": "$/mt",
-      "source": "World Bank Pink Sheet (BK)",
-      "source_url": "https://www.worldbank.org/en/research/commodity-markets",
-      "note": "LME cash primary aluminium (99.5% purity).",
+      "source": "World Bank Pink Sheet (Col BK)",
+      "apply_fx": true,
       "fy_usd": {
         "FY24": 2204.42,
         "FY25": 2526.67,
@@ -377,16 +319,8 @@
         "FY25": 213725.82,
         "FY26": 245667.73
       },
-      "pct_usd": {
-        "FY24_FY25": 14.62,
-        "FY25_FY26": 9.73,
-        "FY24_FY26": 25.77
-      },
-      "pct_inr": {
-        "FY24_FY25": 17.13,
-        "FY25_FY26": 14.95,
-        "FY24_FY26": 34.64
-      },
+      "pct_usd_fy25_fy26": 9.73,
+      "pct_inr_fy25_fy26": 14.95,
       "indexed_usd": [
         106.29,
         102.93,
@@ -464,117 +398,11 @@
         171.58
       ]
     },
-    "polymers": {
-      "label": "Polymers / Plastic Resins",
-      "short": "Polymers",
-      "unit": "Index (1982=100)",
-      "source": "FRED / US BLS PPI (WPU066)",
-      "source_url": "https://fred.stlouisfed.org/series/WPU066",
-      "note": "World Bank Pink Sheet excludes synthetic polymers; BLS Plastic Resins & Materials PPI tracks HDPE/PP/PVC resin pricing.",
-      "fy_usd": {
-        "FY24": 271.21,
-        "FY25": 267.52,
-        "FY26": 261.25
-      },
-      "fy_inr": {
-        "FY24": 22447.47,
-        "FY25": 22620.49,
-        "FY26": 23079.9
-      },
-      "pct_usd": {
-        "FY24_FY25": -1.36,
-        "FY25_FY26": -2.34,
-        "FY24_FY26": -3.67
-      },
-      "pct_inr": {
-        "FY24_FY25": 0.77,
-        "FY25_FY26": 2.03,
-        "FY24_FY26": 2.82
-      },
-      "indexed_usd": [
-        106.58,
-        105.4,
-        103.38,
-        99.82,
-        98.67,
-        98.54,
-        98.1,
-        98.26,
-        97.87,
-        96.72,
-        98.8,
-        97.86,
-        98.9,
-        98.78,
-        98.55,
-        100.1,
-        99.78,
-        97.29,
-        98.5,
-        97.81,
-        97.22,
-        96.86,
-        99.46,
-        100.42,
-        99.75,
-        98.54,
-        97.75,
-        97.57,
-        97.0,
-        95.64,
-        95.61,
-        94.86,
-        93.49,
-        93.27,
-        95.31,
-        97.14
-      ],
-      "indexed_inr": [
-        105.56,
-        104.8,
-        102.71,
-        99.08,
-        98.72,
-        98.9,
-        98.63,
-        98.85,
-        98.45,
-        97.12,
-        99.01,
-        98.16,
-        99.65,
-        99.52,
-        99.38,
-        101.09,
-        101.13,
-        98.49,
-        99.98,
-        99.66,
-        99.8,
-        100.95,
-        104.62,
-        104.98,
-        103.13,
-        101.49,
-        101.42,
-        101.59,
-        102.63,
-        102.06,
-        102.08,
-        101.83,
-        101.7,
-        102.44,
-        104.5,
-        108.94
-      ]
-    },
     "crude_brent": {
-      "label": "Crude Oil (Brent \u2014 Chem/Bitumen)",
-      "short": "Brent Crude",
+      "label": "Crude Oil (Brent)",
       "unit": "$/bbl",
-      "source": "World Bank Pink Sheet (C)",
-      "source_url": "https://www.worldbank.org/en/research/commodity-markets",
-      "note": "Feedstock proxy for bitumen, industrial chemicals & petrochemicals.",
+      "source": "World Bank Pink Sheet (Col C)",
+      "apply_fx": true,
       "fy_usd": {
         "FY24": 83.05,
         "FY25": 78.84,
@@ -585,16 +413,8 @@
         "FY25": 6662.74,
         "FY26": 6222.13
       },
-      "pct_usd": {
-        "FY24_FY25": -5.07,
-        "FY25_FY26": -10.87,
-        "FY24_FY26": -15.39
-      },
-      "pct_inr": {
-        "FY24_FY25": -3.1,
-        "FY25_FY26": -6.61,
-        "FY24_FY26": -9.51
-      },
+      "pct_usd_fy25_fy26": -10.87,
+      "pct_inr_fy25_fy26": -6.61,
       "indexed_usd": [
         101.26,
         91.15,
@@ -673,12 +493,10 @@
       ]
     },
     "agri_basket": {
-      "label": "Agri & Food Processing Basket",
-      "short": "Agri Basket",
+      "label": "Agri 6-Item Basket (WB)",
       "unit": "FY24=100 Index",
-      "source": "World Bank Pink Sheet (6-item equal weight)",
-      "source_url": "https://www.worldbank.org/en/research/commodity-markets",
-      "note": "Equal-weighted index of Palm Oil, Soybeans, Maize, Rice (Thai 5%), Wheat (HRW), and World Sugar.",
+      "source": "World Bank Pink Sheet (Palm, Soy, Maize, Rice, Wheat, Sugar)",
+      "apply_fx": true,
       "fy_usd": {
         "FY24": 100.0,
         "FY25": 89.44,
@@ -689,16 +507,8 @@
         "FY25": 7561.65,
         "FY26": 7234.67
       },
-      "pct_usd": {
-        "FY24_FY25": -10.56,
-        "FY25_FY26": -8.51,
-        "FY24_FY26": -18.17
-      },
-      "pct_inr": {
-        "FY24_FY25": -8.63,
-        "FY25_FY26": -4.32,
-        "FY24_FY26": -12.58
-      },
+      "pct_usd_fy25_fy26": -8.51,
+      "pct_inr_fy25_fy26": -4.32,
       "indexed_usd": [
         109.62,
         106.62,
@@ -777,12 +587,10 @@
       ]
     },
     "cotton": {
-      "label": "Cotton (Cotlook A Index \u2014 Apparel)",
-      "short": "Cotton",
+      "label": "Cotton (Cotlook A Index)",
       "unit": "$/kg",
-      "source": "World Bank Pink Sheet (BC)",
-      "source_url": "https://www.worldbank.org/en/research/commodity-markets",
-      "note": "Global textile/apparel raw material benchmark.",
+      "source": "World Bank Pink Sheet (Col BC)",
+      "apply_fx": true,
       "fy_usd": {
         "FY24": 2.09,
         "FY25": 1.8,
@@ -793,16 +601,8 @@
         "FY25": 152.48,
         "FY26": 149.51
       },
-      "pct_usd": {
-        "FY24_FY25": -13.88,
-        "FY25_FY26": -6.11,
-        "FY24_FY26": -19.14
-      },
-      "pct_inr": {
-        "FY24_FY25": -11.79,
-        "FY25_FY26": -1.95,
-        "FY24_FY26": -13.51
-      },
+      "pct_usd_fy25_fy26": -6.11,
+      "pct_inr_fy25_fy26": -1.95,
       "indexed_usd": [
         100.56,
         99.12,
@@ -879,44 +679,238 @@
         85.56,
         91.28
       ]
+    },
+    "steel_hrc_ppi": {
+      "label": "Steel Sheet & Strip PPI (US \u2014 No FX Conv.)",
+      "unit": "Index (1982=100)",
+      "source": "FRED / US BLS (WPU101707)",
+      "apply_fx": false,
+      "fy_usd": {
+        "FY24": 395.97,
+        "FY25": 345.75,
+        "FY26": 382.04
+      },
+      "fy_inr": {
+        "FY24": 395.97,
+        "FY25": 345.75,
+        "FY26": 382.04
+      },
+      "pct_usd_fy25_fy26": 10.5,
+      "pct_inr_fy25_fy26": 10.5,
+      "indexed_usd": [
+        95.38,
+        100.25,
+        103.41,
+        100.14,
+        98.28,
+        91.36,
+        91.16,
+        91.19,
+        104.51,
+        109.4,
+        114.68,
+        100.23,
+        97.38,
+        98.02,
+        94.75,
+        90.07,
+        84.66,
+        84.26,
+        82.0,
+        84.84,
+        81.36,
+        79.45,
+        81.1,
+        89.93,
+        98.4,
+        97.32,
+        97.99,
+        94.75,
+        94.0,
+        90.83,
+        90.44,
+        92.84,
+        96.24,
+        99.85,
+        102.36,
+        102.78
+      ],
+      "indexed_inr": [
+        95.38,
+        100.25,
+        103.41,
+        100.14,
+        98.28,
+        91.36,
+        91.16,
+        91.19,
+        104.51,
+        109.4,
+        114.68,
+        100.23,
+        97.38,
+        98.02,
+        94.75,
+        90.07,
+        84.66,
+        84.26,
+        82.0,
+        84.84,
+        81.36,
+        79.45,
+        81.1,
+        89.93,
+        98.4,
+        97.32,
+        97.99,
+        94.75,
+        94.0,
+        90.83,
+        90.44,
+        92.84,
+        96.24,
+        99.85,
+        102.36,
+        102.78
+      ]
+    },
+    "polymers_ppi": {
+      "label": "Plastic Resins & Materials PPI (US \u2014 No FX Conv.)",
+      "unit": "Index (1982=100)",
+      "source": "FRED / US BLS (WPU066)",
+      "apply_fx": false,
+      "fy_usd": {
+        "FY24": 271.21,
+        "FY25": 267.52,
+        "FY26": 261.25
+      },
+      "fy_inr": {
+        "FY24": 271.21,
+        "FY25": 267.52,
+        "FY26": 261.25
+      },
+      "pct_usd_fy25_fy26": -2.34,
+      "pct_inr_fy25_fy26": -2.34,
+      "indexed_usd": [
+        106.58,
+        105.4,
+        103.38,
+        99.82,
+        98.67,
+        98.54,
+        98.1,
+        98.26,
+        97.87,
+        96.72,
+        98.8,
+        97.86,
+        98.9,
+        98.78,
+        98.55,
+        100.1,
+        99.78,
+        97.29,
+        98.5,
+        97.81,
+        97.22,
+        96.86,
+        99.46,
+        100.42,
+        99.75,
+        98.54,
+        97.75,
+        97.57,
+        97.0,
+        95.64,
+        95.61,
+        94.86,
+        93.49,
+        93.27,
+        95.31,
+        97.14
+      ],
+      "indexed_inr": [
+        106.58,
+        105.4,
+        103.38,
+        99.82,
+        98.67,
+        98.54,
+        98.1,
+        98.26,
+        97.87,
+        96.72,
+        98.8,
+        97.86,
+        98.9,
+        98.78,
+        98.55,
+        100.1,
+        99.78,
+        97.29,
+        98.5,
+        97.81,
+        97.22,
+        96.86,
+        99.46,
+        100.42,
+        99.75,
+        98.54,
+        97.75,
+        97.57,
+        97.0,
+        95.64,
+        95.61,
+        94.86,
+        93.49,
+        93.27,
+        95.31,
+        97.14
+      ]
     }
   },
   "sources": [
     {
-      "id": "S1",
-      "title": "OfBusiness FY26 Press Release / Economic Times & Entrackr",
-      "detail": "FY26 Consolidated Revenue \u20b920,645 Cr (-7% YoY vs \u20b922,241 Cr), PAT \u20b9724 Cr (+21%), Commerce Revenue \u20b919,174 Cr, Commerce EBITDA \u20b9769 Cr (4.0% vs 2.6% / \u20b9575 Cr), OCF \u20b91,302 Cr, FCFF \u20b9390 Cr.",
-      "url": "https://www.ofbusiness.com/"
+      "id": "AR-FY26",
+      "title": "OFB Tech Ltd. FY26 Annual Report (Continuing Ops P&L & Note 30)",
+      "detail": "Consolidated P&L (Continuing Ops FY25 \u20b919,319 Cr \u2192 FY26 \u20b920,472 Cr; Discontinued Ops \u20b92,922 Cr), Note 30 Segment & Disaggregated Revenue (Commerce \u20b919,056 Cr, Financial Services \u20b91,415 Cr; Metals, Chemicals, Fashion \u20b9375.6 \u2192 \u20b92,828 Cr, Food & Others), and Oxyzo Loan Book (\u20b910,706 Cr, +27.2%).",
+      "url": "https://www.ofbusiness.com/annual-reports"
     },
     {
-      "id": "S2",
-      "title": "OfBusiness Apparel Vertical Disclosure (Apparel Resources / ET)",
-      "detail": "Apparel revenue grew >3.5x from \u20b9843 Cr (4.6% of Commerce) in FY24 to \u20b93,002 Cr (15.7% of Commerce) in FY26, bolstered by Indian Designs acquisition.",
-      "url": "https://apparelresources.com/"
+      "id": "PR-FY26",
+      "title": "OFB Tech Ltd. FY26 Financial Results Press Release (July 29, 2026)",
+      "detail": "Headline consolidated PAT \u20b9724 Cr (+21% YoY), Commerce EBITDA \u20b9769 Cr (2.6% \u2192 4.0% margin; press release quotes +39% YoY), Commerce OCF \u20b91,302 Cr, FCFF \u20b9390 Cr.",
+      "url": "https://www.ofbusiness.com/press-release"
     },
     {
-      "id": "S3",
-      "title": "Oxyzo Financial Services FY24-FY26 Results (Entrackr / CRISIL)",
-      "detail": "Standalone operating revenue: \u20b9903 Cr (FY24) \u2192 \u20b91,207 Cr (FY25) \u2192 \u20b91,494 Cr (FY26); PAT: \u20b9291 Cr \u2192 \u20b9339 Cr \u2192 \u20b9375 Cr; AUM \u20b911,822 Cr (GNPA 0.75%).",
-      "url": "https://www.oxyzo.in/"
+      "id": "WB-PINK",
+      "title": "World Bank Commodity Markets Pink Sheet \u2014 Monthly Excel (Dec 2, 2026)",
+      "detail": "Direct monthly nominal USD dataset (CMO-Historical-Data-Monthly.xlsx): Iron Ore (Col BL), Aluminium LME (Col BK), Brent Crude (Col C), Cotton A Index (Col BC), and 6-item Agri Basket.",
+      "url": "https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Historical-Data-Monthly.xlsx"
     },
     {
-      "id": "S4",
-      "title": "OfBusiness FY24 Statutory Filings (Entrackr / ET / ICRA)",
-      "detail": "FY24 Consolidated Revenue \u20b919,296 Cr, PAT \u20b9603 Cr; ICRA credit rating notes manufacturing share scaling toward ~35% by FY25.",
-      "url": "https://www.icra.in/"
+      "id": "FRED-WPU066",
+      "title": "FRED / US BLS PPI: Plastic Resins and Materials (WPU066)",
+      "detail": "Monthly producer price index for synthetic polymers/resins (kept in native index basis, no USD/INR conversion applied).",
+      "url": "https://fred.stlouisfed.org/series/WPU066"
     },
     {
-      "id": "S5",
-      "title": "World Bank Commodity Markets Pink Sheet (Updated Dec 2, 2026)",
-      "detail": "Monthly nominal USD series for Iron Ore, Aluminium (LME), Brent Crude, Cotton (A Index), and 6-item Agri Basket (Apr 2023 \u2013 Mar 2026).",
-      "url": "https://www.worldbank.org/en/research/commodity-markets"
+      "id": "FRED-WPU101707",
+      "title": "FRED / US BLS PPI: Steel Mill Sheet and Strip (WPU101707)",
+      "detail": "US domestic steel coil producer price index (no USD/INR conversion applied; shown as upper-bound sensitivity only due to US tariff divergence).",
+      "url": "https://fred.stlouisfed.org/series/WPU101707"
     },
     {
-      "id": "S6",
-      "title": "FRED / US BLS Producer Price Indices & Federal Reserve H.10 FX",
-      "detail": "WPU101707 (Steel Sheet & Strip), WPU066 (Plastic Resins & Materials), and DEXINUS (USD/INR Spot) used to fill Pink Sheet gaps and convert USD prices to INR.",
-      "url": "https://fred.stlouisfed.org/"
+      "id": "FRED-DEXINUS",
+      "title": "FRED / Federal Reserve H.10: India / U.S. Foreign Exchange Rate (DEXINUS)",
+      "detail": "Daily spot USD/INR averaged across Indian fiscal years (FY25 \u20b984.56 \u2192 FY26 \u20b988.37, +4.51% INR depreciation); applied only to World Bank USD spot series.",
+      "url": "https://fred.stlouisfed.org/series/DEXINUS"
+    },
+    {
+      "id": "IND-STEEL",
+      "title": "Indian Domestic Steel & TMT Benchmark (BigMint / GMK Center FY26 Review)",
+      "detail": "BigMint India Steel Composite (-2% YoY) and domestic rebar/TMT (-3% to -4% YoY) in FY26 \u2014 used as the primary Indian domestic mild steel / TMT ferrous benchmark (-3.0% midpoint in native INR).",
+      "url": "https://gmk.center/en/news/indian-steel-market-prices-fy26/"
     }
   ]
 }
