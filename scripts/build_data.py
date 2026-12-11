@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Builds data/decomposition.json for the OfBusiness Volume Decomposition dashboard.
-Audited basis: OFB Tech Ltd. FY26 Annual Report (Highlights pp.10-11, Note 30 pp.358-359, Note 42 pp.372-375).
+Audited basis: OFB Tech Ltd. FY26 Annual Report (Highlights pp.10-11, Note 30 pp.360-361, Note 42 pp.372-375).
 Commodity indices:
   1. World Bank Commodity Markets Pink Sheet (CMO-Historical-Data-Monthly.xlsx, Dec 2, 2026)
      - Converted to INR (FX-inclusive) using FRED DEXINUS for USD-denominated global spot series.
@@ -238,11 +238,11 @@ def main():
     audited = {
         "version_date": "December 11, 2026",
         "consolidated": {
-            "fy25_total_reported": 22242.5,
-            "fy25_discontinued_ops": 2923.5,  # Derived from highlights footnote: 22,242.5 - 19,319.0
+            "fy25_total_reported": 22242.5,  # Note 30 p.361 (FY25 total revenue from operations)
+            "fy25_discontinued_ops": 2923.5,  # Derived: Note 30 p.361 (22,242.5) less Highlights pp.10-11 continuing (19,319.0)
             "fy25_continuing_ops": 19319.0,
             "fy26_continuing_ops": 20472.0,
-            "fy26_commerce_segment": 19056.7,  # Note 42 pp.372-375 (19,056.7 + 1,415.3 = 20,472.0)
+            "fy26_commerce_segment": 19056.3,  # Note 42 pp.372-375 (19,056.3 + 1,415.3 = 20,471.6; ~0.4 Cr rounding vs 20,472.0)
             "fy26_financial_services_segment": 1415.3,
             "fy25_pat": 597.0,
             "fy26_pat": 724.0,
@@ -252,26 +252,26 @@ def main():
             "fy26": 769.0,
             "growth_pct": 31.5,  # 769 / 585 - 1 = +31.45%
             "margin_fy25_cont_pct": 3.2,  # 585 / 18,168.5 continuing commerce
-            "margin_fy26_cont_pct": 4.0,  # 769 / 19,056.7 continuing commerce
-            "footnote": "Audited FY25 Commerce EBITDA ₹585 Cr → ₹769 Cr is +31.5% (margin 3.2% → 4.0% on continuing Commerce revenue; 2.6% → 4.0% on reported basis). The annual report prints +37.9% and the press release prints +39% — neither is reproducible from its own printed base (769/585 = 31.5%, 769/575 = 33.7%).",
+            "margin_fy26_cont_pct": 4.0,  # 769 / 19,056.3 continuing commerce
+            "footnote": "Audited FY25 Commerce EBITDA ₹585 Cr → ₹769 Cr is +31.5% (margin 3.2% → 4.0% on continuing Commerce revenue; 2.6% → 4.0% on total reported revenue). The annual report prints +37.9% and the press release prints +39% — neither is reproducible from its own printed base (769/585 = 31.5%, 769/575 = 33.7%), and the annual report's printed growth rate implies a restated FY25 base that the report does not itself print.",
         },
         "oxyzo": {
             "metric_name": "Oxyzo Loan Book (Annual Report, pp.10–11)",
             "fy25_loan_book": 8416.0,  # 10,706 / 8,416 - 1 = +27.21%
             "fy26_loan_book": 10706.0,
             "growth_pct": 27.2,
-            "gnpa_pct": 0.75,
-            "footnote": "Annual report loan book ₹8,416 Cr → ₹10,706 Cr (+27.2% YoY; GNPA 0.75%). Press release separately cites ₹11,800 Cr total asset base (+28% YoY); this page uses the annual report throughout.",
+            "gnpa_pct": 0.74,
+            "footnote": "Annual report loan book ₹8,416 Cr → ₹10,706 Cr (+27.2% YoY; GNPA 0.74% per annual report). Press release separately cites ₹11,800 Cr total asset base (+28% YoY) and 0.75% GNPA; this page uses the annual report throughout.",
         },
-        # Audited Note 30 (pp.358-359) & Note 42 (pp.372-375)
+        # Audited Note 30 (pp.360-361) & Note 42 (pp.372-375)
         "note30_segments": [
             {
                 "id": "metals",
                 "name": "Metals (Ferrous & Non-Ferrous)",
                 "category": "commodity",
                 "fy25": 13067.0,
-                "fy26": 10434.0,
-                "source_ref": "FY26 Annual Report, Note 30 (pp.358–359)",
+                "fy26": 10433.5,
+                "source_ref": "FY26 Annual Report, Note 30 (pp.360–361)",
             },
             {
                 "id": "chemicals",
@@ -279,7 +279,7 @@ def main():
                 "category": "commodity",
                 "fy25": 3511.0,
                 "fy26": 3663.0,
-                "source_ref": "FY26 Annual Report, Note 30 (pp.358–359)",
+                "source_ref": "FY26 Annual Report, Note 30 (pp.360–361)",
             },
             {
                 "id": "food_others",
@@ -287,7 +287,7 @@ def main():
                 "category": "commodity",
                 "fy25": 3631.0,
                 "fy26": 1636.0,
-                "source_ref": "FY26 Annual Report, Note 30 (pp.358–359)",
+                "source_ref": "FY26 Annual Report, Note 30 (pp.360–361)",
             },
             {
                 "id": "fashion",
@@ -295,7 +295,7 @@ def main():
                 "category": "fashion",
                 "fy25": 375.6,
                 "fy26": 2828.0,
-                "source_ref": "FY26 Annual Report, Note 30 (pp.358–359); includes Indian Designs acquisition",
+                "source_ref": "FY26 Annual Report, Note 30 (pp.360–361); includes Indian Designs acquisition",
             },
             {
                 "id": "other_commerce",
@@ -303,7 +303,7 @@ def main():
                 "category": "non_commodity",
                 "fy25": 507.5,
                 "fy26": 496.3,
-                "source_ref": "Derived segment residual: Note 42 Commerce (pp.372–375) less Note 30 product verticals (pp.358–359)",
+                "source_ref": "Derived segment residual: Note 42 Commerce (pp.372–375) less Note 30 product verticals (pp.360–361)",
             },
             {
                 "id": "financial_services",
@@ -319,15 +319,15 @@ def main():
     sources = [
         {
             "id": "AR-FY26",
-            "title": "OFB Tech Ltd. FY26 Annual Report (Highlights pp.10–11, Note 30 pp.358–359, Note 42 pp.372–375)",
-            "detail": "Primary filing used throughout: Continuing operations FY25 ₹19,319 Cr → FY26 ₹20,472 Cr (FY25 reported ₹22,242.5 Cr, derived discontinued ~₹2,923.5 Cr, pp.10–11); four product verticals (Note 30, pp.358–359); Commerce & Financial Services segments (Note 42, pp.372–375); Commerce EBITDA ₹585 → ₹769 Cr; Oxyzo loan book ₹8,416 → ₹10,706 Cr.",
+            "title": "OFB Tech Ltd. FY26 Annual Report (Highlights pp.10–11, Note 30 pp.360–361, Note 42 pp.372–375)",
+            "detail": "Primary filing used throughout: Continuing operations FY25 ₹19,319 Cr → FY26 ₹20,472 Cr (pp.10–11); FY25 total revenue from operations ₹22,242.5 Cr and four product verticals (Note 30, pp.360–361; derived discontinued ~₹2,923.5 Cr); Commerce ₹19,056.3 Cr & Financial Services ₹1,415.3 Cr (Note 42, pp.372–375); Commerce EBITDA ₹585 → ₹769 Cr; Oxyzo loan book ₹8,416 → ₹10,706 Cr (GNPA 0.74%).",
             "url": "https://www.ofbusiness.com/about/annual-reports",
         },
         {
             "id": "PR-FY26",
             "title": "OFB Tech Ltd. FY26 Financial Results Press Release PDF (PAT ₹724 Cr, +21%)",
-            "detail": "Direct PDF release citing headline PAT ₹724 Cr (+21%), Commerce EBITDA ₹769 Cr (+39% printed headline), OCF ₹1,302 Cr, FCFF ₹390 Cr, and ₹11,800 Cr Oxyzo asset base. Referenced for discrepancy footnotes only; annual report figures govern this page.",
-            "url": "https://blog.ofbusiness.com/wp-content/uploads/2026/10/Press-Release_-OfBusiness-reports-consolidated-PAT-Rs724-Cr-up-21-1.pdf",
+            "detail": "Direct PDF release citing headline PAT ₹724 Cr (+21%), Commerce EBITDA ₹769 Cr (+39% printed headline), OCF ₹1,302 Cr, FCFF ₹390 Cr, ₹11,800 Cr Oxyzo asset base, and 0.75% GNPA. Referenced for discrepancy footnotes only; annual report figures govern this page.",
+            "url": "https://blog-admin.ofbusiness.com/wp-content/uploads/2026/10/Press-Release_-OfBusiness-reports-consolidated-PAT-%E2%82%B9724-Cr-up-21-1.pdf",
         },
         {
             "id": "IND-STEEL",

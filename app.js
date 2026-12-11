@@ -12,7 +12,7 @@ const STATE = {
 
 const LINKS = {
   AR: "https://www.ofbusiness.com/about/annual-reports",
-  PR: "https://blog.ofbusiness.com/wp-content/uploads/2026/10/Press-Release_-OfBusiness-reports-consolidated-PAT-Rs724-Cr-up-21-1.pdf",
+  PR: "https://blog-admin.ofbusiness.com/wp-content/uploads/2026/10/Press-Release_-OfBusiness-reports-consolidated-PAT-%E2%82%B9724-Cr-up-21-1.pdf",
   STEEL: "https://gmk.center/en/news/steel-prices-in-india-remained-under-pressure-in-the-fy2025-2026-bigmint/",
   WB: "https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Historical-Data-Monthly.xlsx",
   WPU066: "https://fred.stlouisfed.org/series/WPU066",
@@ -97,7 +97,7 @@ function computeForProxy(proxyId) {
         commodityResidual: residual,
         badge: "Note 30",
         badgeCls: "",
-        assumptionHTML: `75% ${ferrousLink} (${fmtPct(pFerrous * 100)}) + 25% ${aLink(LINKS.WB, "WB Aluminium")} (${fmtPct(pAlum * 100)}, ${basisTag}) · ${aLink(LINKS.AR, "AR pp.358–359")}`,
+        assumptionHTML: `75% ${ferrousLink} (${fmtPct(pFerrous * 100)}) + 25% ${aLink(LINKS.WB, "WB Aluminium")} (${fmtPct(pAlum * 100)}, ${basisTag}) · ${aLink(LINKS.AR, "AR pp.360–361")}`,
       };
     }
 
@@ -113,7 +113,7 @@ function computeForProxy(proxyId) {
         commodityResidual: residual,
         badge: "Note 30",
         badgeCls: "",
-        assumptionHTML: `60% ${aLink(LINKS.WPU066, "FRED WPU066")} (${fmtPct(pResins * 100)}, no FX) + 40% ${aLink(LINKS.WB, "WB Brent")} (${fmtPct(pBrent * 100)}, ${basisTag}) · ${aLink(LINKS.AR, "AR pp.358–359")}`,
+        assumptionHTML: `60% ${aLink(LINKS.WPU066, "FRED WPU066")} (${fmtPct(pResins * 100)}, no FX) + 40% ${aLink(LINKS.WB, "WB Brent")} (${fmtPct(pBrent * 100)}, ${basisTag}) · ${aLink(LINKS.AR, "AR pp.360–361")}`,
       };
     }
 
@@ -129,7 +129,7 @@ function computeForProxy(proxyId) {
         commodityResidual: residual,
         badge: "Note 30",
         badgeCls: "",
-        assumptionHTML: `${aLink(LINKS.WB, "WB 6-Item Agri Basket")} (${fmtPct(pAgri * 100)}, ${basisTag}) · ${aLink(LINKS.AR, "AR pp.358–359")}`,
+        assumptionHTML: `${aLink(LINKS.WB, "WB 6-Item Agri Basket")} (${fmtPct(pAgri * 100)}, ${basisTag}) · ${aLink(LINKS.AR, "AR pp.360–361")}`,
       };
     }
 
@@ -143,7 +143,7 @@ function computeForProxy(proxyId) {
         commodityResidual: null, // Blank so Commodity Residual column foots to waterfall
         badge: "Acq + Growth",
         badgeCls: "acq",
-        assumptionHTML: `Disclosed FY25 ₹375.6 Cr → FY26 ₹2,828 Cr; Indian Designs acquisition + organic growth (non-commodity) · ${aLink(LINKS.AR, "AR pp.358–359")}`,
+        assumptionHTML: `Disclosed FY25 ₹375.6 Cr → FY26 ₹2,828 Cr; Indian Designs acquisition + organic growth (non-commodity) · ${aLink(LINKS.AR, "AR pp.360–361")}`,
       };
     }
 
@@ -157,7 +157,7 @@ function computeForProxy(proxyId) {
         commodityResidual: null, // Blank so Commodity Residual column foots to waterfall
         badge: "Derived Residual",
         badgeCls: "derived",
-        assumptionHTML: `Derived segment residual: ${aLink(LINKS.AR, "Note 42 Commerce (pp.372–375)")} less ${aLink(LINKS.AR, "Note 30 product verticals (pp.358–359)")}`,
+        assumptionHTML: `Derived segment residual: ${aLink(LINKS.AR, "Note 42 Commerce (pp.372–375)")} less ${aLink(LINKS.AR, "Note 30 product verticals (pp.360–361)")}`,
       };
     }
 
@@ -171,7 +171,7 @@ function computeForProxy(proxyId) {
       commodityResidual: null, // Blank so Commodity Residual column foots to waterfall
       badge: "Note 42",
       badgeCls: "",
-      assumptionHTML: `Audited Financial Services segment (₹1,150.5 Cr → ₹1,415.3 Cr; Commerce + FinSvc = ₹20,472 Cr) · ${aLink(LINKS.AR, "AR pp.372–375")}`,
+      assumptionHTML: `Audited Financial Services segment (₹1,150.5 Cr → ₹1,415.3 Cr; Commerce ₹19,056.3 + FinSvc ₹1,415.3 ≈ ₹20,472 Cr) · ${aLink(LINKS.AR, "AR pp.372–375")}`,
     };
   });
 
@@ -261,7 +261,7 @@ function computeModelWithRange() {
 }
 
 function renderHeaderAndKPIs(m) {
-  const basisLabel = STATE.currency === "inr" ? "INR (FX-inclusive)" : "Nominal USD";
+  const basisLabel = STATE.currency === "inr" ? "INR, FX-inclusive" : "Nominal USD";
   document.getElementById("active-view-label").textContent =
     `Active View: FY25 → FY26 Continuing Ops (+6.0% LFL) · ${basisLabel} · ${m.fpMeta.short}`;
 
@@ -295,13 +295,22 @@ function renderHeaderAndKPIs(m) {
     `<strong>${fmtPct(m.contResPct)}</strong> of ₹20,209 Cr FY25 3-vertical base<br>India/Asia range: ${fmtCr(m.range.resMin, true)} to ${fmtCr(m.range.resMax, true)} (${fmtPct(m.range.resPctMin)} to ${fmtPct(m.range.resPctMax)})${outsideTag}`;
 
   const badge = document.getElementById("reconcile-badge");
-  if (m.footDiff < 0.001 && m.roundingDiff <= 0.6) {
-    badge.textContent = "✓ Residual column foots exactly · ₹0.5 Cr Note 30 rounding";
+  if (m.footDiff < 0.001 && m.roundingDiff < 0.15) {
+    badge.textContent = "✓ Reconciled: ₹0.0 Cr variance · Residual column foots";
     badge.className = "reconcile-pill";
   } else {
     badge.textContent = `⚠ Variance: foot ₹${m.footDiff.toFixed(2)} Cr / bridge ₹${m.roundingDiff.toFixed(2)} Cr`;
     badge.className = "reconcile-pill err";
   }
+
+  // Basis-aware ferrous sensitivity notice (~3.9 pp INR FX-inclusive vs ~3.6 pp nominal USD; ~2.5 pp of ₹20,209 Cr base)
+  const swingCr = Math.round(Math.abs(m.range.resMax - m.range.resMin));
+  const swingBasePP = (swingCr / m.commFY25Base) * 100;
+  const activeSpreadPP = m.range.metalsSpreadPP.toFixed(1);
+  const basisWord = STATE.currency === "inr" ? "INR FX-inclusive" : "nominal USD";
+  document.getElementById("sensitivity-notice").innerHTML = `
+    <strong>Ferrous Proxy Sensitivity (~${activeSpreadPP} pp ${basisWord} · ~3.9 pp INR / ~3.6 pp USD):</strong> Across Indian domestic mild steel / TMT and World Bank Iron Ore CFR Asia, the blended Metals price effect moves <strong>~${activeSpreadPP} percentage points</strong> in ${basisWord} mode. The resulting <strong>~₹${swingCr.toLocaleString("en-IN")} Cr swing</strong> equals <strong>~${swingBasePP.toFixed(1)} percentage points</strong> of the ₹20,209 Cr 3-vertical commodity base (not ${activeSpreadPP} pp). FRED US Steel PPI (<code>+10.50%</code>, no FX) reflects US tariffs and sits outside this India/Asia range.
+  `;
 }
 
 const waterfallLabelPlugin = {
@@ -492,7 +501,7 @@ function renderWaterfalls(m) {
           grid: { color: "#eceae3" },
           ticks: {
             font: { family: "'JetBrains Mono', monospace", size: 11 },
-            callback: (v) => `${v >= 0 ? "+" : "−"}₹${Math.abs(v).toLocaleString("en-IN")}`,
+            callback: (v) => (v === 0 ? "₹0" : `${v > 0 ? "+" : "−"}₹${Math.abs(v).toLocaleString("en-IN")}`),
           },
         },
         y: {
@@ -518,9 +527,13 @@ function renderSummaryTable(m) {
       if (s.commodityResidual !== null) {
         const sub =
           s.id === "metals"
-            ? `Range: ${fmtCr(m.range.metalsResMin, true)} to ${fmtCr(m.range.metalsResMax, true)}`
+            ? `India/Asia range: ${fmtCr(m.range.metalsResMin, true)} to ${fmtCr(m.range.metalsResMax, true)}`
             : `${fmtPct((s.commodityResidual / s.fy25) * 100)} of vertical base`;
-        resCell = `<span class="mono ${clsSign(s.commodityResidual)}">${fmtCr(s.commodityResidual, true)}</span><span class="cell-sub mono">${sub}</span>`;
+        const metalsOutside =
+          s.id === "metals" && !m.fpMeta.in_core_range
+            ? `<span class="out-of-range-tag">Outside India/Asia range</span>`
+            : "";
+        resCell = `<span class="mono ${clsSign(s.commodityResidual)}">${fmtCr(s.commodityResidual, true)}</span><span class="cell-sub mono">${sub}</span>${metalsOutside}`;
       } else {
         const lbl =
           s.id === "fashion"
@@ -550,7 +563,7 @@ function renderSummaryTable(m) {
 
   const discRowHTML = `
     <tr class="row-subtotal">
-      <td><span class="seg-name">Less: FY25 Discontinued Operations Rebase</span><span class="seg-badge disc">Derived (pp.10–11)</span></td>
+      <td><span class="seg-name">Less: FY25 Discontinued Operations Rebase</span><span class="seg-badge disc">Derived (p.361 − pp.10–11)</span></td>
       <td class="num mono">−2,923.5</td>
       <td class="num mono">0</td>
       <td class="num">
@@ -562,7 +575,7 @@ function renderSummaryTable(m) {
         <span class="mono pos">+₹2,924 Cr</span>
         <span class="cell-sub mono">Offsets gross residual</span>
       </td>
-      <td class="assumption-cell">Derived from FY25 reported ₹22,242.5 Cr less FY25 continuing ₹19,319 Cr (${aLink(LINKS.AR, "AR highlights footnote, pp.10–11")}); not disclosed line by line.</td>
+      <td class="assumption-cell">Derived as FY25 total revenue from operations (₹22,242.5 Cr, ${aLink(LINKS.AR, "Note 30 p.361")}) less continuing revenue (₹19,319 Cr, ${aLink(LINKS.AR, "pp.10–11")}); not disclosed line by line.</td>
     </tr>
   `;
 
@@ -587,7 +600,7 @@ function renderSummaryTable(m) {
         <span class="cell-sub mono">${fmtPct(m.contResPct)} of ₹20,209 Cr</span>
       </td>
       <td class="assumption-cell">
-        <strong>Column Foots to Waterfall:</strong> Price (${fmtCr(m.totalPriceEff, true)}) + Commodity Residual (${fmtCr(m.contResidual, true)}) + Fashion (${fmtCr(m.fashionRow.dR, true)}) + FinSvc (${fmtCr(m.finRow.dR, true)}) + Other (${fmtCr(m.otherRow.dR, true)}) = <strong>${fmtCr(m.contDeltaReported, true)}</strong> (₹0.5 Cr Note 30 integer rounding).
+        <strong>Column Foots to Waterfall:</strong> Price (${fmtCr(m.totalPriceEff, true)}) + Commodity Residual (${fmtCr(m.contResidual, true)}) + Fashion (${fmtCr(m.fashionRow.dR, true)}) + FinSvc (${fmtCr(m.finRow.dR, true)}) + Other (${fmtCr(m.otherRow.dR, true)}) = <strong>${fmtCr(m.contDeltaReported, true)}</strong> (₹0.0 Cr variance).
       </td>
     </tr>
   `;
@@ -599,7 +612,7 @@ function renderCommodityTrendChart() {
   const fx = DATA.fx_usdinr;
   const fxBase = fx.fy_avg.FY24;
   const fxIndexed = fx.monthly.map((v) => Number(((v / fxBase) * 100).toFixed(2)));
-  const basisLabel = STATE.currency === "inr" ? "INR (FX-inclusive)" : "Nominal USD";
+  const basisLabel = STATE.currency === "inr" ? "INR, FX-inclusive" : "Nominal USD";
 
   const datasets = [
     {
