@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OfBusiness Volume Decomposition — Audited Continuing Ops &amp; Note 30 (FY25–FY26)</title>
-  <meta name="description" content="Independent public-data decomposition of OfBusiness (OFB Tech Ltd.) FY25–FY26 continuing operations revenue (+6.0% LFL) using audited Note 30 verticals and public commodity indices." />
+  <title>OfBusiness Volume Decomposition — Audited Continuing Ops, Note 30 &amp; Note 42 (FY25–FY26)</title>
+  <meta name="description" content="Independent public-data decomposition of OfBusiness (OFB Tech Ltd.) FY25–FY26 continuing operations revenue (+6.0% LFL) using audited Note 30 verticals, Note 42 segments, and public commodity indices." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&display=swap" rel="stylesheet" />
@@ -21,7 +21,7 @@
       </div>
       <div class="topbar-links">
         <a href="#waterfalls">Waterfalls</a>
-        <a href="#summary-table">Note 30 Table</a>
+        <a href="#summary-table">Note 30 &amp; 42 Table</a>
         <a href="#commodity-series">Commodity Series</a>
         <a href="#methodology">Methodology &amp; Sources</a>
       </div>
@@ -37,11 +37,11 @@
       </div>
       <div class="filings-list">
         <strong>Filings &amp; Series Used:</strong>
-        OFB Tech Ltd. FY26 Annual Report (Continuing Ops P&amp;L &amp; Note 30) ·
-        FY26 Results Press Release (Jul 29, 2026) ·
-        World Bank Pink Sheet Monthly (Dec 2, 2026) ·
-        FRED/BLS PPIs (<code class="mono">WPU066</code>, <code class="mono">WPU101707</code>) &amp; <code class="mono">DEXINUS</code> ·
-        BigMint / Indian Domestic Steel FY26 Benchmark
+        <a href="https://www.ofbusiness.com/about/annual-reports" target="_blank" rel="noopener noreferrer">OFB Tech Ltd. FY26 Annual Report</a> (Highlights pp.10–11, Note 30 pp.358–359, Note 42 pp.372–375) ·
+        <a href="https://blog.ofbusiness.com/wp-content/uploads/2026/10/Press-Release_-OfBusiness-reports-consolidated-PAT-Rs724-Cr-up-21-1.pdf" target="_blank" rel="noopener noreferrer">FY26 Press Release PDF</a> ·
+        <a href="https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Historical-Data-Monthly.xlsx" target="_blank" rel="noopener noreferrer">World Bank Pink Sheet Monthly (Dec 2, 2026)</a> ·
+        FRED (<a href="https://fred.stlouisfed.org/series/WPU066" target="_blank" rel="noopener noreferrer">WPU066</a>, <a href="https://fred.stlouisfed.org/series/WPU101707" target="_blank" rel="noopener noreferrer">WPU101707</a>, <a href="https://fred.stlouisfed.org/series/DEXINUS" target="_blank" rel="noopener noreferrer">DEXINUS</a>) ·
+        <a href="https://gmk.center/en/news/steel-prices-in-india-remained-under-pressure-in-the-fy2025-2026-bigmint/" target="_blank" rel="noopener noreferrer">BigMint / GMK Indian Steel FY26</a>
       </div>
     </div>
 
@@ -50,7 +50,7 @@
       <div class="hero-eyebrow">PRE-IPO STREET VIEW · AUDITED CONTINUING OPERATIONS BASIS (FY25 → FY26)</div>
       <h1>OfBusiness Volume Decomposition</h1>
       <p class="hero-lead">
-        On an audited <strong>continuing-operations</strong> basis, OfBusiness grew revenue <strong>+6.0% like-for-like</strong> in FY26 (<strong>₹19,319 Cr → ₹20,472 Cr</strong>, <strong>+₹1,153 Cr</strong>) after carving out <strong>₹2,922 Cr of discontinued operations</strong> from the FY25 reported base (₹22,241 Cr). Using audited <strong>Note 30</strong> segment disclosures and public commodity indices, this bridge separates Fashion’s <strong>acquisition + organic growth (+₹2,452 Cr)</strong>, Financial Services (<strong>+₹208 Cr</strong>), and commodity price effects from the <strong>unexplained residual</strong> in Metals, Chemicals, and Food Processing.
+        On an audited <strong>continuing-operations</strong> basis, OfBusiness grew revenue <strong>+6.0% like-for-like</strong> in FY26 (<strong>₹19,319 Cr → ₹20,472 Cr</strong>, <strong>+₹1,153 Cr</strong>) after removing <strong>~₹2,923.5 Cr of discontinued operations</strong> derived from the FY25 reported total of ₹22,242.5 Cr (<a href="https://www.ofbusiness.com/about/annual-reports" target="_blank" rel="noopener noreferrer">AR pp.10–11</a>). Using audited <strong>Note 30</strong> product verticals (pp.358–359) and <strong>Note 42</strong> segments (pp.372–375), this bridge separates Fashion’s <strong>acquisition + organic growth (+₹2,452 Cr)</strong>, Financial Services (<strong>+₹265 Cr, +23.0%</strong>), and commodity price effects from the <strong>unexplained commodity residual</strong> in Metals, Chemicals, and Food Processing.
       </p>
 
       <!-- Controls Bar -->
@@ -64,7 +64,7 @@
         </div>
 
         <div class="control-group">
-          <span class="control-label">Ferrous Proxy (Metals ~4.5 pp Sensitivity Range)</span>
+          <span class="control-label">Ferrous Proxy (Metals ~3.9 pp Sensitivity Range)</span>
           <div class="pill-group" id="ferrous-toggle" role="group" aria-label="Ferrous Proxy">
             <button type="button" class="pill active" data-ferrous="india_tmt">India Mild Steel / TMT <span class="pill-sub">(-3.0%)</span></button>
             <button type="button" class="pill" data-ferrous="india_tmt_low">India TMT Low <span class="pill-sub">(-4.0%)</span></button>
@@ -78,15 +78,15 @@
     <!-- Verdict Callout -->
     <section class="verdict-banner" id="verdict-banner" aria-live="polite">
       <div class="verdict-badge">KEY FINDING</div>
-      <p id="verdict-text">Loading audited Note 30 decomposition…</p>
+      <p id="verdict-text">Loading audited Note 30 &amp; Note 42 decomposition…</p>
     </section>
 
     <!-- Proxy Sensitivity Notice -->
     <section class="sensitivity-notice">
-      <strong>Ferrous Proxy Sensitivity:</strong> Because OfBusiness trades Indian domestic mild steel &amp; TMT while public series differ across benchmarks, the Metals price effect — and therefore the unexplained residual — <strong>moves ~4.5 percentage points</strong> depending on the ferrous proxy chosen (India TMT Low <code>-4.0%</code> to WB Iron Ore Asia <code>+1.15%</code> INR; FRED US Steel PPI <code>+10.5%</code> reflects US tariffs and is shown as an upper sensitivity only). Both the active proxy figure and the full India/Asia range are displayed below.
+      <strong>Ferrous Proxy Sensitivity (~3.9 pp):</strong> Across Indian domestic mild steel / TMT (<code>-4.0%</code> low to <code>-3.0%</code> midpoint in native INR) and World Bank Iron Ore CFR Asia (<code>+1.15%</code> INR FX-inclusive), the blended Metals price effect — and therefore the unexplained commodity residual — <strong>moves ~3.9 percentage points</strong> (<code>+0.74%</code> to <code>+4.60%</code>). FRED US Steel PPI (<code>+10.50%</code>, no FX) reflects US tariffs and sits outside this India/Asia range.
     </section>
 
-    <!-- 4 Unified KPI Cards (Exact same totals as Waterfall & Summary Table) -->
+    <!-- 4 Unified KPI Cards (Point estimates in headline, range in sub-line, ONE shared denominator) -->
     <section class="kpi-grid" id="kpi-grid">
       <article class="kpi-card">
         <div class="kpi-label">Continuing Ops Revenue Δ</div>
@@ -94,9 +94,9 @@
         <div class="kpi-sub" id="kpi-cont-sub">₹19,319 Cr → ₹20,472 Cr (+₹1,153 Cr LFL)</div>
       </article>
       <article class="kpi-card">
-        <div class="kpi-label">Discontinued Operations (FY25)</div>
-        <div class="kpi-value mono neg" id="kpi-disc-delta">−₹2,922 Cr</div>
-        <div class="kpi-sub">Carved out from FY25 reported ₹22,241 Cr</div>
+        <div class="kpi-label">Discontinued Operations (FY25)*</div>
+        <div class="kpi-value mono neg" id="kpi-disc-delta">−₹2,923.5 Cr</div>
+        <div class="kpi-sub">Derived: ₹22,242.5 Cr reported − ₹19,319 Cr cont.</div>
       </article>
       <article class="kpi-card">
         <div class="kpi-label">Commodity Price Effect (3 Verticals)</div>
@@ -113,26 +113,28 @@
     <!-- Reconciled Quality / Margin Strip -->
     <section class="quality-strip">
       <div class="quality-item">
-        <span class="q-label">Commerce EBITDA (FY25 → FY26)*</span>
-        <span class="q-val mono pos">₹558 Cr → ₹769 Cr (+37.9%)</span>
+        <span class="q-label">Commerce EBITDA (FY25 → FY26)†</span>
+        <span class="q-val mono pos">₹585 Cr → ₹769 Cr (+31.5%)</span>
       </div>
       <div class="quality-item">
-        <span class="q-label">Commerce EBITDA Margin</span>
-        <span class="q-val mono pos">2.6% → 4.0% (+140 bps)</span>
+        <span class="q-label">Commerce EBITDA Margin (Cont. Ops)†</span>
+        <span class="q-val mono pos">3.2% → 4.0% (+80 bps)</span>
       </div>
       <div class="quality-item">
-        <span class="q-label">Oxyzo Loan Book (Annual Report)**</span>
-        <span class="q-val mono pos">₹8,417 Cr → ₹10,706 Cr (+27.2%)</span>
+        <span class="q-label">Oxyzo Loan Book (AR pp.10–11)‡</span>
+        <span class="q-val mono pos">₹8,416 Cr → ₹10,706 Cr (+27.2%)</span>
       </div>
       <div class="quality-item">
-        <span class="q-label">Audited FY26 Segments (Note 30)</span>
-        <span class="q-val mono">₹19,056 Cr Comm + ₹1,415 Cr FinSvc</span>
+        <span class="q-label">Audited FY26 Segments (Note 42)</span>
+        <span class="q-val mono">₹19,056.7 Comm + ₹1,415.3 FinSvc</span>
       </div>
     </section>
     <p class="strip-footnotes">
-      *Consistent EBITDA basis: ₹558 Cr → ₹769 Cr (+37.9%, 2.6% → 4.0% margin). An alternate FY25 base of ₹575 Cr implies +33.7%, while the July 29, 2026 press release headlines +39% YoY.
+      *Discontinued operations (~₹2,923.5 Cr) is derived from the FY26 annual report highlights footnote (₹22,242.5 Cr FY25 reported less ₹19,319 Cr FY25 continuing, pp.10–11), not disclosed line by line across verticals.
       &nbsp;|&nbsp;
-      **Consistent Oxyzo measure: Annual Report loan book ₹10,706 Cr (+27.2% YoY vs ₹8,417 Cr; GNPA 0.75%). Press release separately cites ₹11,800 Cr total asset base (+28% YoY).
+      †Audited FY25 Commerce EBITDA ₹585 Cr → ₹769 Cr is <strong>+31.5%</strong> (margin 3.2% → 4.0% on continuing Commerce revenue; 2.6% → 4.0% on total reported revenue). The annual report prints +37.9% and the press release prints +39%; neither is reproducible from its own printed base (769/585 = 31.5%, 769/575 = 33.7%).
+      &nbsp;|&nbsp;
+      ‡Oxyzo annual report loan book ₹8,416 Cr → ₹10,706 Cr (+27.2% YoY; GNPA 0.75%). Press release cites ₹11,800 Cr total asset base (+28% YoY).
     </p>
 
     <!-- Section 1: Unified Waterfalls -->
@@ -140,7 +142,7 @@
       <div class="section-head">
         <div>
           <h2>Audited Revenue Bridge &amp; Note 30 Vertical Decomposition</h2>
-          <p class="section-sub" id="wf-subtitle">One decomposition, one total: the exact same price effect and unexplained residual appear in the KPI cards, waterfalls, and summary table.</p>
+          <p class="section-sub">One decomposition, one total: the KPI cards, consolidated waterfall, and footed Commodity Residual column match identically in every toggle state.</p>
         </div>
         <div class="reconcile-pill" id="reconcile-badge">✓ Reconciled: ₹0 variance</div>
       </div>
@@ -150,7 +152,7 @@
           <div class="card-head">
             <div>
               <h3>Consolidated Bridge: FY25 Reported → FY26 Continuing Ops (₹ Cr)</h3>
-              <p class="card-sub">Shows ₹2,922 Cr Discontinued Operations separately, then reconciles +₹1,153 Cr (+6.0% LFL) Continuing Ops growth</p>
+              <p class="card-sub">FY25 ₹22,242.5 Cr → Discontinued (−₹2,923.5 Cr) → FY25 Continuing ₹19,319 Cr → +₹1,153 Cr (+6.0% LFL) → FY26 ₹20,472 Cr</p>
             </div>
           </div>
           <div class="chart-wrap">
@@ -161,8 +163,8 @@
         <div class="card">
           <div class="card-head">
             <div>
-              <h3>Note 30 Verticals: Price Effect vs. Unexplained Residual (₹ Cr)</h3>
-              <p class="card-sub">Audited FY25 → FY26 revenue change per vertical; Fashion kept separate as acquisition + organic growth</p>
+              <h3>Note 30 &amp; Note 42 Verticals: Price Effect vs. Residual / Growth (₹ Cr)</h3>
+              <p class="card-sub">Commodity verticals split into price effect &amp; unexplained residual; Fashion &amp; Financial Services shown as non-commodity growth</p>
             </div>
           </div>
           <div class="chart-wrap">
@@ -172,12 +174,12 @@
       </div>
     </section>
 
-    <!-- Section 2: Master Note 30 Summary Table -->
+    <!-- Section 2: Master Note 30 & Note 42 Summary Table -->
     <section class="section" id="summary-table">
       <div class="section-head">
         <div>
-          <h2>Audited Note 30 Decomposition Summary Table (FY25 → FY26)</h2>
-          <p class="section-sub">Audited FY26 Commerce (₹19,056 Cr) + Financial Services (₹1,415 Cr) = ₹20,472 Cr (₹1 Cr rounding; zero intercompany eliminations plug).</p>
+          <h2>Audited Note 30 &amp; Note 42 Decomposition Table (FY25 → FY26)</h2>
+          <p class="section-sub">Four product verticals from Note 30 (pp.358–359); Commerce &amp; Financial Services totals from Note 42 (pp.372–375). Non-commodity rows leave Commodity Residual blank so the column foots identically to the waterfall.</p>
         </div>
       </div>
 
@@ -186,12 +188,12 @@
           <table class="data-table">
             <thead>
               <tr>
-                <th>Audited Note 30 Segment / Line</th>
+                <th>Audited Segment / Vertical</th>
                 <th class="num">FY25 (₹ Cr)</th>
                 <th class="num">FY26 (₹ Cr)</th>
                 <th class="num">Reported Δ</th>
                 <th class="num">Price Effect</th>
-                <th class="num">Unexplained Residual / Growth</th>
+                <th class="num">Commodity Residual</th>
                 <th>Index, Basis &amp; Filing Reference</th>
               </tr>
             </thead>
@@ -224,35 +226,38 @@
       <div class="section-head">
         <div>
           <h2>Methodology, Index Mapping &amp; Failure Modes</h2>
-          <p class="section-sub">Every formula, proxy sensitivity (~4.5 pp across ferrous benchmarks), and what breaks this public-data estimate.</p>
+          <p class="section-sub">Every formula, proxy sensitivity (~3.9 pp across India/Asia ferrous benchmarks), and what breaks this public-data estimate.</p>
         </div>
       </div>
 
       <div class="method-grid">
         <div class="card">
-          <h3>1. Decomposition Formula &amp; FX Treatment</h3>
+          <h3>1. Decomposition Formula, Base &amp; Filing Governance</h3>
           <p class="prose">
-            For each commodity vertical with audited FY25 revenue <code class="mono">R₂₅</code>, audited FY26 revenue <code class="mono">R₂₆</code>, and FY25 → FY26 price index change <code class="mono">Δp</code>:
+            <strong>Filing governance:</strong> The FY26 press release and the FY26 annual report disagree on consolidated revenue, commerce revenue, and the Oxyzo asset base; this page uses the <strong>audited annual report throughout</strong>.
+          </p>
+          <p class="prose">
+            For each commodity vertical (<code class="mono">R₂₅</code> → <code class="mono">R₂₆</code>) and price index change <code class="mono">Δp</code>, both headline percentages (Price Effect % and Continuing-Ops Residual %) share <strong>one common denominator: the ₹20,209 Cr FY25 3-vertical commodity base</strong>:
           </p>
           <div class="formula-box mono">
             <div>Reported ΔR = R₂₆ − R₂₅</div>
-            <div>Price Effect (₹) = R₂₅ × Δp</div>
-            <div>Unexplained Residual (₹) = ΔR − (R₂₅ × Δp)</div>
-            <div>Continuing Ops Residual = Gross Residual + ₹2,922 Cr (Discontinued Ops)</div>
+            <div>Price Effect (₹) = R₂₅ × Δp &nbsp;&nbsp;[Headline % = Price Effect / ₹20,209 Cr]</div>
+            <div>Gross Commodity Residual (₹) = ΔR − (R₂₅ × Δp)</div>
+            <div>Continuing-Ops Residual (₹) = Gross Residual + ₹2,923.5 Cr (Discontinued Ops)</div>
           </div>
           <p class="prose">
-            <strong>FX rule:</strong> In <em>INR (FX-inclusive)</em> mode, USD-denominated World Bank spot series (Iron Ore, Aluminium, Brent, Agri) are multiplied month-by-month by FRED <code class="mono">DEXINUS</code> (+4.51% INR depreciation in FY26). The two US BLS producer price series (<code class="mono">WPU066</code> and <code class="mono">WPU101707</code>) are <strong>never</strong> multiplied by USD/INR, and Indian domestic mild steel / TMT is natively in INR.
+            <strong>FX rule:</strong> In <em>INR (FX-inclusive)</em> mode, USD-denominated World Bank spot series are multiplied month-by-month by FRED <code class="mono">DEXINUS</code> (+4.51% INR depreciation in FY26). Both US BLS producer price series (<code class="mono">WPU066</code> and <code class="mono">WPU101707</code>) are <strong>never</strong> multiplied by USD/INR, and Indian domestic mild steel / TMT is natively in INR.
           </p>
         </div>
 
         <div class="card">
-          <h3>2. Exact Index Used Per Note 30 Vertical</h3>
+          <h3>2. Exact Index Used Per Vertical</h3>
           <ul class="index-list">
-            <li><strong>Metals (₹13,067 → ₹10,434 Cr):</strong> 75% Ferrous proxy (Default: Indian Domestic Mild Steel / TMT <code>-3.0%</code> native INR; range <code>-4.0%</code> India TMT Low to <code>+1.15%</code> WB Iron Ore Asia INR — ~4.5 pp sensitivity) + 25% World Bank LME Aluminium (<code>+14.95%</code> INR FX-inclusive).</li>
-            <li><strong>Chemicals incl. Petroleum (₹3,511 → ₹3,663 Cr):</strong> 60% FRED/BLS <code class="mono">WPU066</code> Plastic Resins PPI (<code>-2.34%</code>, no FX conversion) + 40% World Bank Brent Crude (<code>-6.61%</code> INR FX-inclusive) = <code>-4.05%</code>.</li>
-            <li><strong>Food Processing &amp; Others (₹3,631 → ₹1,636 Cr):</strong> Equal-weighted 6-item World Bank Pink Sheet Agri Basket (Palm Oil, Soybeans, Maize, Rice Thai 5%, Wheat HRW, Sugar) = <code>-4.32%</code> INR FX-inclusive.</li>
-            <li><strong>Fashion (₹375.6 → ₹2,828 Cr):</strong> Labelled <em>Acquisition + organic growth</em> (includes Indian Designs acquisition) and excluded from the commodity price/volume residual.</li>
-            <li><strong>Financial Services (₹1,207 → ₹1,415 Cr):</strong> Audited Note 30 segment revenue (non-commodity credit income; no intercompany eliminations plug required).</li>
+            <li><strong>Metals (Note 30, pp.358–359 · ₹13,067 → ₹10,434 Cr):</strong> 75% Ferrous proxy (Default: Indian Domestic Mild Steel / TMT <code>-3.0%</code> native INR; India/Asia range <code>-4.0%</code> India TMT Low to <code>+1.15%</code> WB Iron Ore Asia INR — <strong>~3.9 pp</strong> Metals blend spread) + 25% World Bank LME Aluminium (<code>+14.95%</code> INR FX-inclusive).</li>
+            <li><strong>Chemicals incl. Petroleum (Note 30, pp.358–359 · ₹3,511 → ₹3,663 Cr):</strong> 60% FRED <code class="mono">WPU066</code> Plastic Resins PPI (<code>-2.34%</code>, no FX) + 40% WB Brent Crude (<code>-6.61%</code> INR FX-inclusive) = <code>-4.05%</code>.</li>
+            <li><strong>Food Processing &amp; Others (Note 30, pp.358–359 · ₹3,631 → ₹1,636 Cr):</strong> Equal-weighted 6-item World Bank Pink Sheet Agri Basket = <code>-4.32%</code> INR FX-inclusive.</li>
+            <li><strong>Fashion (Note 30, pp.358–359 · ₹375.6 → ₹2,828 Cr):</strong> Labelled <em>Acquisition + organic growth</em> and excluded from Commodity Residual.</li>
+            <li><strong>Financial Services (Note 42, pp.372–375 · ₹1,150.5 → ₹1,415.3 Cr) &amp; Other Commerce (₹507.5 → ₹496.3 Cr):</strong> Non-commodity segments; excluded from Commodity Residual so the column foots to the waterfall.</li>
           </ul>
         </div>
       </div>
@@ -263,36 +268,36 @@
           <div class="break-item">
             <div class="break-num mono">01</div>
             <div>
-              <strong>Ferrous Proxy Choice (~4.5 pp Spread)</strong>
-              <p>Domestic mild steel/TMT (-3% to -4% INR) vs. China CFR Iron Ore (+1.15% INR) shifts the Metals residual by ~₹500 Cr (~4.5 percentage points); US Steel PPI (+10.5%) reflects US tariffs.</p>
+              <strong>Ferrous Proxy Choice (~3.9 pp Spread)</strong>
+              <p>Domestic mild steel/TMT (-4% to -3% INR) vs. China CFR Iron Ore (+1.15% INR) moves the Metals blend by ~3.9 pp (~₹505 Cr); US Steel PPI (+10.5%) reflects US tariffs outside this range.</p>
             </div>
           </div>
           <div class="break-item">
             <div class="break-num mono">02</div>
             <div>
-              <strong>Discontinued Ops Vertical Allocation</strong>
-              <p>The FY26 annual report discloses ₹2,922 Cr of FY25 discontinued operations in total, but does not allocate it line-by-line across Note 30's FY25 Metals and Food &amp; Others totals.</p>
+              <strong>Derived Discontinued Ops Split</strong>
+              <p>The ~₹2,923.5 Cr discontinued operations figure is derived from the highlights footnote (pp.10–11) rather than disclosed line by line across Note 30’s FY25 Metals and Food &amp; Others totals.</p>
             </div>
           </div>
           <div class="break-item">
             <div class="break-num mono">03</div>
             <div>
               <strong>Manufacturing Value-Add Decoupling</strong>
-              <p>As manufacturing share scaled (~35% of sales), conversion spreads and finished-goods pricing decoupled from raw spot commodity indices.</p>
+              <p>Conversion spreads and finished-goods pricing in manufacturing units decouple from raw spot commodity indices.</p>
             </div>
           </div>
           <div class="break-item">
             <div class="break-num mono">04</div>
             <div>
               <strong>Fashion Acquisition vs. Organic Split</strong>
-              <p>Note 30 shows Fashion jumping from ₹375.6 Cr to ₹2,828 Cr (+₹2,452 Cr), combining the Indian Designs acquisition with organic export growth.</p>
+              <p>Note 30 combines the Indian Designs acquisition and organic apparel growth in the ₹375.6 Cr → ₹2,828 Cr jump.</p>
             </div>
           </div>
           <div class="break-item">
             <div class="break-num mono">05</div>
             <div>
               <strong>Intra-Year Seasonality &amp; Contract Lag</strong>
-              <p>Simple 12-month fiscal averages assume flat monthly tonnage; heavy Q4 infra dispatch or 60–90 day fixed-price contracts shift realized ASP from spot averages.</p>
+              <p>12-month fiscal averages assume flat monthly tonnage; Q4 infra dispatch or 60–90 day fixed contracts shift realized ASP away from spot averages.</p>
             </div>
           </div>
         </div>
@@ -316,7 +321,7 @@
         </div>
         <div class="footer-disclaimer">Built independently from public data — not affiliated with or endorsed by OFB Tech Ltd. (OfBusiness) or Oxyzo Financial Services.</div>
       </div>
-      <span class="mono footer-meta">Version Dec 11, 2026 · Audited Note 30 &amp; Pink Sheet (Dec 2026)</span>
+      <span class="mono footer-meta">Version Dec 11, 2026 · FY26 Annual Report (pp.10–11, 358–359, 372–375)</span>
     </div>
   </footer>
 

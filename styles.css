@@ -37,7 +37,7 @@ body {
 }
 
 .container {
-  max-width: 1180px;
+  max-width: 1240px;
   margin: 0 auto;
   padding: 0 20px;
 }
@@ -115,12 +115,18 @@ body {
   border-radius: 4px;
 }
 
-.filings-list {
-  line-height: 1.5;
-  color: #475569;
-}
-
+.filings-list { line-height: 1.55; color: #475569; }
 .filings-list strong { color: var(--ink-navy); }
+.filings-list a, .hero-lead a, .assumption-cell a {
+  color: var(--ink-navy);
+  text-decoration: underline;
+  text-decoration-color: #cbd5e1;
+  text-underline-offset: 2px;
+  font-weight: 500;
+}
+.filings-list a:hover, .hero-lead a:hover, .assumption-cell a:hover {
+  text-decoration-color: var(--ink-navy);
+}
 
 /* Hero */
 .hero { padding: 24px 0 18px; }
@@ -144,7 +150,7 @@ h1 {
 }
 
 .hero-lead {
-  max-width: 880px;
+  max-width: 920px;
   margin: 0 0 20px;
   font-size: 15px;
   line-height: 1.62;
@@ -258,6 +264,7 @@ h1 {
   border-radius: var(--radius);
   padding: 16px 18px;
   box-shadow: var(--shadow);
+  min-width: 0;
 }
 
 .kpi-highlight {
@@ -280,9 +287,22 @@ h1 {
   line-height: 1.2;
   color: var(--ink-navy);
   margin-bottom: 5px;
+  white-space: nowrap;
 }
 
-.kpi-sub { font-size: 11.8px; color: var(--muted); line-height: 1.4; }
+.kpi-sub { font-size: 11.6px; color: var(--muted); line-height: 1.45; }
+
+.out-of-range-tag {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--neg-bg);
+  color: var(--neg);
+  border: 1px solid #fecaca;
+  font-size: 10.5px;
+  font-weight: 600;
+}
 
 .pos { color: var(--pos) !important; }
 .neg { color: var(--neg) !important; }
@@ -307,7 +327,7 @@ h1 {
   margin: 7px 2px 30px;
   font-size: 11.5px;
   color: var(--muted);
-  line-height: 1.45;
+  line-height: 1.5;
 }
 
 /* Sections */
@@ -363,34 +383,34 @@ h3 { margin: 0 0 4px; font-size: 15px; font-weight: 600; color: var(--ink-navy);
 
 .chart-grid-2 {
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
+  grid-template-columns: 1.18fr 1fr;
   gap: 16px;
 }
 
-.chart-wrap { position: relative; height: 335px; }
+.chart-wrap { position: relative; height: 345px; }
 .chart-wrap-tall { height: 350px; }
 
-/* Summary Table */
+/* Summary Table — unclipped at 1280px */
 .table-card { padding: 0; overflow: hidden; }
 .table-wrap { overflow-x: auto; }
 
-.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.data-table { width: 100%; border-collapse: collapse; font-size: 12.8px; }
 
 .data-table th {
   text-align: left;
-  padding: 12px 14px;
+  padding: 11px 11px;
   background: var(--surface-alt);
   border-bottom: 1px solid var(--border-strong);
-  font-size: 11px;
+  font-size: 10.8px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   color: var(--muted);
   white-space: nowrap;
 }
 
 .data-table td {
-  padding: 12px 14px;
+  padding: 11px 11px;
   border-bottom: 1px solid var(--border);
   vertical-align: top;
 }
@@ -417,7 +437,7 @@ h3 { margin: 0 0 4px; font-size: 15px; font-weight: 600; color: var(--ink-navy);
 
 .seg-badge {
   display: inline-block;
-  margin-left: 6px;
+  margin-left: 5px;
   padding: 1px 6px;
   border-radius: 4px;
   font-size: 10px;
@@ -425,6 +445,7 @@ h3 { margin: 0 0 4px; font-size: 15px; font-weight: 600; color: var(--ink-navy);
   background: var(--pos-bg);
   color: var(--pos);
   border: 1px solid #a7f3d0;
+  white-space: nowrap;
 }
 
 .seg-badge.acq {
@@ -439,9 +460,15 @@ h3 { margin: 0 0 4px; font-size: 15px; font-weight: 600; color: var(--ink-navy);
   border-color: #fecaca;
 }
 
+.seg-badge.derived {
+  background: var(--surface-alt);
+  color: var(--muted);
+  border-color: var(--border-strong);
+}
+
 .cell-sub {
   display: block;
-  font-size: 11.2px;
+  font-size: 11px;
   color: var(--muted);
   font-weight: 500;
   margin-top: 2px;
@@ -450,8 +477,9 @@ h3 { margin: 0 0 4px; font-size: 15px; font-weight: 600; color: var(--ink-navy);
 .assumption-cell {
   font-size: 12px;
   color: #475569;
-  max-width: 320px;
+  min-width: 260px;
   line-height: 1.45;
+  white-space: normal;
 }
 
 /* FX Strip */
