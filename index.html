@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OfBusiness Volume Decomposition — Pre-IPO Street View (FY24–FY26)</title>
+  <meta name="description" content="Independent public-data decomposition of OfBusiness (OFB Tech Ltd.) FY24–FY26 revenue into commodity price effects (INR), apparel mix shift, and implied core volume." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-tag">INDEPENDENT PUBLIC-DATA ANALYSIS</span>
+        <span class="brand-sep">·</span>
+        <span class="brand-entity">OFB Tech Ltd. (OfBusiness &amp; Oxyzo)</span>
+      </div>
+      <div class="topbar-links">
+        <a href="#waterfalls">Waterfalls</a>
+        <a href="#summary-table">Summary Table</a>
+        <a href="#commodity-series">Commodity Series</a>
+        <a href="#methodology">Methodology</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero / Thesis -->
+    <section class="hero">
+      <div class="hero-eyebrow">PRE-IPO STREET VIEW · FY24–FY26 REVENUE BRIDGE</div>
+      <h1>OfBusiness Volume Decomposition</h1>
+      <p class="hero-lead" id="hero-lead">
+        OfBusiness reported a <strong>-7.2%</strong> consolidated revenue decline in FY26 (₹22,241 Cr → ₹20,645 Cr) while Commerce EBITDA jumped <strong>+34%</strong> (2.6% → 4.0% margin). Backing out public monthly commodity prices (adjusted for +4.5% INR depreciation) and disclosed Apparel growth (₹3,002 Cr) isolates what IPO buyside analysts will interrogate: <strong>how much of the dip was commodity price vs. implied core volume &amp; SKU exits</strong>.
+      </p>
+
+      <!-- Live Controls Bar -->
+      <div class="controls-bar">
+        <div class="control-group">
+          <span class="control-label">Comparison Window</span>
+          <div class="pill-group" id="period-toggle" role="group" aria-label="Comparison Window">
+            <button type="button" class="pill active" data-period="FY25_FY26">FY25 → FY26 <span class="pill-sub">(-7.2%)</span></button>
+            <button type="button" class="pill" data-period="FY24_FY26">FY24 → FY26 <span class="pill-sub">(2-Yr Exact)</span></button>
+            <button type="button" class="pill" data-period="FY24_FY25">FY24 → FY25 <span class="pill-sub">(+15.3%)</span></button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="control-label">Price Basis</span>
+          <div class="pill-group" id="currency-toggle" role="group" aria-label="Price Basis">
+            <button type="button" class="pill active" data-currency="inr">INR-Adjusted <span class="pill-sub">(FX-neutral)</span></button>
+            <button type="button" class="pill" data-currency="usd">Nominal USD</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="control-label">Ferrous Proxy</span>
+          <div class="pill-group" id="steel-toggle" role="group" aria-label="Ferrous Proxy">
+            <button type="button" class="pill active" data-steel="iron_ore">WB Iron Ore <span class="pill-sub">(Asia)</span></button>
+            <button type="button" class="pill" data-steel="steel_hrc">FRED HRC PPI <span class="pill-sub">(US)</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Verdict Callout -->
+    <section class="verdict-banner" id="verdict-banner" aria-live="polite">
+      <div class="verdict-badge">KEY FINDING</div>
+      <p id="verdict-text">Loading public data decomposition…</p>
+    </section>
+
+    <!-- 4 KPI Cards -->
+    <section class="kpi-grid" id="kpi-grid">
+      <article class="kpi-card">
+        <div class="kpi-label">Consolidated Revenue Δ</div>
+        <div class="kpi-value mono" id="kpi-cons-delta">—</div>
+        <div class="kpi-sub" id="kpi-cons-sub">—</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">Ex-Apparel Commerce Δ</div>
+        <div class="kpi-value mono" id="kpi-exapp-delta">—</div>
+        <div class="kpi-sub" id="kpi-exapp-sub">—</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">Weighted Price Effect</div>
+        <div class="kpi-value mono" id="kpi-price-delta">—</div>
+        <div class="kpi-sub" id="kpi-price-sub">—</div>
+      </article>
+      <article class="kpi-card kpi-highlight">
+        <div class="kpi-label">Implied Core Volume / Mix Δ</div>
+        <div class="kpi-value mono" id="kpi-vol-delta">—</div>
+        <div class="kpi-sub" id="kpi-vol-sub">—</div>
+      </article>
+    </section>
+
+    <!-- Quality / Margin Strip -->
+    <section class="quality-strip">
+      <div class="quality-item">
+        <span class="q-label">Commerce EBITDA (FY25 → FY26)</span>
+        <span class="q-val mono pos">₹575 Cr → ₹769 Cr (+33.7%)</span>
+      </div>
+      <div class="quality-item">
+        <span class="q-label">Commerce EBITDA Margin</span>
+        <span class="q-val mono pos">2.6% → 4.0% (+140 bps)</span>
+      </div>
+      <div class="quality-item">
+        <span class="q-label">Commerce Operating Cash Flow</span>
+        <span class="q-val mono pos">₹715 Cr → ₹1,302 Cr (+82%)</span>
+      </div>
+      <div class="quality-item">
+        <span class="q-label">Oxyzo AUM &amp; GNPA (FY26)</span>
+        <span class="q-val mono">₹11,822 Cr · 0.75% GNPA</span>
+      </div>
+    </section>
+
+    <!-- Section 1: Waterfalls -->
+    <section class="section" id="waterfalls">
+      <div class="section-head">
+        <div>
+          <h2>Revenue Decomposition Waterfalls</h2>
+          <p class="section-sub">Every bridge reconciles to the exact reported revenue change (₹0 rounding residual).</p>
+        </div>
+        <div class="reconcile-pill" id="reconcile-badge">✓ Reconciled: ₹0 variance</div>
+      </div>
+
+      <div class="chart-grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3 id="wf-cons-title">Consolidated Revenue Bridge (₹ Cr)</h3>
+              <p class="card-sub">Reported start → Oxyzo → Apparel → Ex-Apparel Price Effect → Implied Core Volume / SKU Exits → Reported end</p>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="consolidatedWaterfallChart"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3 id="wf-seg-title">Segment Price vs. Implied Volume Split (₹ Cr)</h3>
+              <p class="card-sub">Reported ΔRevenue decomposed into public index price effect and implied volume residual per vertical</p>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="segmentDecompChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Category Mix Sensitivity -->
+      <div class="card sensitivity-card">
+        <div class="card-head">
+          <div>
+            <h3>Interactive Category Mix &amp; Disclosure Sensitivity</h3>
+            <p class="card-sub">
+              OfBusiness discloses Consolidated, Oxyzo, Commerce (FY26), and Apparel (FY24 &amp; FY26) revenue — <strong>not</strong> exact Metals / Polymers / Agri splits. Adjust weights below to stress-test implied volume under any internal mix.
+            </p>
+          </div>
+          <button type="button" class="btn-reset" id="btn-reset-weights">Reset Baseline</button>
+        </div>
+
+        <div class="sliders-grid">
+          <div class="slider-box">
+            <div class="slider-top">
+              <label for="slider-metals">Metals Share (Ferrous 75% + Aluminium 25%)</label>
+              <span class="mono slider-val" id="val-metals">55%</span>
+            </div>
+            <input type="range" id="slider-metals" min="20" max="80" step="1" value="55" />
+            <div class="slider-note" id="note-metals">Indexed to WB Iron Ore + LME Aluminium</div>
+          </div>
+
+          <div class="slider-box">
+            <div class="slider-top">
+              <label for="slider-polymers">Polymers &amp; Chemicals Share</label>
+              <span class="mono slider-val" id="val-polymers">25%</span>
+            </div>
+            <input type="range" id="slider-polymers" min="5" max="55" step="1" value="25" />
+            <div class="slider-note" id="note-polymers">Indexed to FRED Plastic Resins PPI + WB Brent</div>
+          </div>
+
+          <div class="slider-box">
+            <div class="slider-top">
+              <label for="slider-agri">Agri &amp; Food Processing Share (Auto-balanced)</label>
+              <span class="mono slider-val" id="val-agri">20%</span>
+            </div>
+            <div class="agri-bar-track"><div class="agri-bar-fill" id="agri-bar-fill" style="width:20%"></div></div>
+            <div class="slider-note" id="note-agri">Indexed to 6-item World Bank Agri Basket</div>
+          </div>
+
+          <div class="slider-box" id="apparel-slider-box">
+            <div class="slider-top">
+              <label for="slider-apparel25">FY25 Apparel Est. <span class="tag-est">Not disclosed</span></label>
+              <span class="mono slider-val" id="val-apparel25">₹1,600 Cr</span>
+            </div>
+            <input type="range" id="slider-apparel25" min="1100" max="2400" step="50" value="1600" />
+            <div class="slider-note" id="note-apparel25">FY24 (₹843 Cr) &amp; FY26 (₹3,002 Cr) are exact; switch to 2-Yr Exact to remove this estimate.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Master Summary Table -->
+    <section class="section" id="summary-table">
+      <div class="section-head">
+        <div>
+          <h2>Segment Decomposition Summary Table</h2>
+          <p class="section-sub" id="table-sub">Exact reconciliation of reported revenue change into price effect and implied volume residual.</p>
+        </div>
+      </div>
+
+      <div class="card table-card">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Segment / Vertical</th>
+                <th class="num" id="th-start">Start (₹ Cr)</th>
+                <th class="num" id="th-end">End (₹ Cr)</th>
+                <th class="num">Reported Δ</th>
+                <th class="num">Price Effect</th>
+                <th class="num">Implied Volume Δ</th>
+                <th>Index &amp; Assumption</th>
+              </tr>
+            </thead>
+            <tbody id="summary-tbody"></tbody>
+            <tfoot id="summary-tfoot"></tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: 36-Month Commodity Series -->
+    <section class="section" id="commodity-series">
+      <div class="section-head">
+        <div>
+          <h2>Public Monthly Commodity Indices &amp; USD/INR (FY24–FY26)</h2>
+          <p class="section-sub">36 monthly observations (Apr 2023 – Mar 2026), indexed to FY24 Average = 100. Source: World Bank Pink Sheet (Dec 2026) &amp; FRED.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="chart-wrap chart-wrap-tall">
+          <canvas id="commodityTrendChart"></canvas>
+        </div>
+        <div class="fx-strip" id="fx-strip"></div>
+      </div>
+    </section>
+
+    <!-- Section 4: Methodology & What Breaks the Estimate -->
+    <section class="section" id="methodology">
+      <div class="section-head">
+        <div>
+          <h2>Methodology, Index Mapping &amp; Failure Modes</h2>
+          <p class="section-sub">Every formula, proxy choice, and real-world factor that would break this public-data estimate.</p>
+        </div>
+      </div>
+
+      <div class="method-grid">
+        <div class="card">
+          <h3>1. Decomposition Formula</h3>
+          <p class="prose">
+            For any segment with start-period revenue <code class="mono">R₀</code>, end-period revenue <code class="mono">R₁</code>, and fiscal-year average price index change <code class="mono">Δp = (P₁ / P₀) − 1</code>:
+          </p>
+          <div class="formula-box mono">
+            <div>Reported ΔR = R₁ − R₀</div>
+            <div>Price Effect (₹) = R₀ × Δp</div>
+            <div>Implied Volume / Mix Residual (₹) = ΔR − (R₀ × Δp)</div>
+            <div>Pure Implied Volume Rate (Δq) = ((1 + ΔR/R₀) / (1 + Δp)) − 1</div>
+          </div>
+          <p class="prose">
+            Because <code class="mono">Price Effect + Residual = ΔR</code> identically, every waterfall reconciles to <strong>₹0 variance</strong>. All monthly USD indices are multiplied month-by-month by FRED <code class="mono">DEXINUS</code> (USD/INR spot) before computing 12-month Indian fiscal year averages (Apr–Mar), capturing the <strong>+4.51% INR depreciation in FY26</strong> (₹84.56 → ₹88.37).
+          </p>
+        </div>
+
+        <div class="card">
+          <h3>2. Exact Index Used Per Segment</h3>
+          <ul class="index-list">
+            <li><strong>Metals — Ferrous (75% of Metals):</strong> <em>Default:</em> World Bank Pink Sheet Iron Ore CFR China (<code class="mono">$/dmtu</code>) as Asian ferrous benchmark. <em>Toggle:</em> FRED/BLS <code class="mono">WPU101707</code> (Steel Sheet &amp; Strip PPI) — World Bank discontinued its steel series.</li>
+            <li><strong>Metals — Non-Ferrous (25% of Metals):</strong> World Bank Pink Sheet Aluminium LME Primary Cash (<code class="mono">$/mt</code>).</li>
+            <li><strong>Polymers &amp; Chemicals:</strong> 60% FRED/BLS <code class="mono">WPU066</code> (Plastic Resins &amp; Materials PPI, since Pink Sheet excludes synthetic polymers) + 40% World Bank Brent Crude (<code class="mono">$/bbl</code>, bitumen/chemical feedstock).</li>
+            <li><strong>Agri &amp; Food Processing:</strong> Equal-weighted 6-item World Bank Pink Sheet basket (Palm Oil, Soybeans, Maize, Rice Thai 5%, Wheat HRW, World Sugar).</li>
+            <li><strong>Apparel &amp; Oxyzo Financing:</strong> Reported separately (Apparel uses Cotton A Index for context only; Oxyzo is NBFC interest/fee income, not commodity-indexed).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card breaks-card">
+        <h3>3. Five Things That Would Break This Estimate</h3>
+        <div class="breaks-grid">
+          <div class="break-item">
+            <div class="break-num mono">01</div>
+            <div>
+              <strong>Indian Domestic Steel vs. Global Benchmarks</strong>
+              <p>India's safeguard duties on flat steel imports and domestic mill pricing (JSW, Tata Steel, SAIL) can diverge ±5–8% from both China CFR Iron Ore and US tariff-inflated HRC PPI.</p>
+            </div>
+          </div>
+          <div class="break-item">
+            <div class="break-num mono">02</div>
+            <div>
+              <strong>Undisclosed Category Revenue Weights</strong>
+              <p>OfBusiness does not publish audited Metals vs. Polymers vs. Agri splits in its FY26 press release. Shifting Metals weight from 55% to 70% shifts the blended price effect by ~1–2 pts.</p>
+            </div>
+          </div>
+          <div class="break-item">
+            <div class="break-num mono">03</div>
+            <div>
+              <strong>Manufacturing Value-Add Mix Shift</strong>
+              <p>ICRA noted manufacturing scaled toward ~35% of sales by FY25. Value-added conversion margins and finished-goods pricing (especially Apparel via Indian Designs) decouple from raw spot indices.</p>
+            </div>
+          </div>
+          <div class="break-item">
+            <div class="break-num mono">04</div>
+            <div>
+              <strong>Timing of Low-Margin SKU Exits</strong>
+              <p>Management attributed the FY26 revenue dip to exiting low-return subcategories. If exits occurred mid-year (H2 FY26), full-year averages understate the exit run-rate decline.</p>
+            </div>
+          </div>
+          <div class="break-item">
+            <div class="break-num mono">05</div>
+            <div>
+              <strong>Contract Lag &amp; Intra-Year Seasonality</strong>
+              <p>Simple 12-month averages assume flat monthly tonnage. Heavy Q4 infra/construction dispatch or 60–90 day fixed-price contracts shift realized ASP away from spot averages.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Linked Public Sources -->
+      <div class="card sources-card">
+        <h3>4. Public Data Sources</h3>
+        <div class="sources-list" id="sources-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <div>
+          <strong>Lakshay Papneja</strong> ·
+          <a class="footer-link" href="mailto:thefinancialnerds@gmail.com">thefinancialnerds@gmail.com</a> ·
+          <a class="footer-link" href="https://lakshaypapneja.me" target="_blank" rel="noopener noreferrer">lakshaypapneja.me</a>
+        </div>
+        <div class="footer-disclaimer">Built independently from public data — not affiliated with or endorsed by OFB Tech Ltd. (OfBusiness) or Oxyzo Financial Services.</div>
+      </div>
+      <span class="mono footer-meta" id="footer-meta">World Bank Pink Sheet (Dec 2026) · FRED/BLS</span>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
